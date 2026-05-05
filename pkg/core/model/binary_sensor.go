@@ -17,10 +17,16 @@
 
 package model
 
+import "context"
+
 // BinarySensor is a device that signals an event on the railway with a state of "on" or "off".
 type BinarySensor interface {
 	Sensor
 	// IActionTriggerSource
+
+	// Type of binary sensor
+	GetBinarySensorType() BinarySensorType
+	SetBinarySensorType(ctx context.Context, value BinarySensorType) error
 
 	/// <summary>
 	/// Trigger fired when the sensor becomes active.
