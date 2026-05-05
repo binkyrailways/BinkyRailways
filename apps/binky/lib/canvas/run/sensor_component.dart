@@ -15,6 +15,8 @@
 // Author Ewout Prangsma
 //
 
+import 'package:flutter/material.dart';
+import 'package:binky/colors.dart';
 import 'package:binky/models/_state_model.dart';
 import 'package:flame/components.dart';
 import 'package:flame/input.dart';
@@ -50,5 +52,23 @@ class SensorComponent extends common.SensorComponent with Tappable {
   bool isActive() {
     final sState = state.last;
     return sState.active;
+  }
+
+  @override
+  Color backgroundColor() {
+    if (isHovered) {
+      return BinkyColors.hoveredBg;
+    }
+    final sState = state.last;
+    if (sState.active) {
+      return BinkyColors.activeSensorBg;
+    }
+    if (sState.hasReachedBehavior) {
+      return BinkyColors.reachedSensorOfSelectedRouteBg;
+    }
+    if (sState.hasEnterBehavior) {
+      return BinkyColors.enterSensorOfSelectedRouteBg;
+    }
+    return BinkyColors.inactiveSensorBg;
   }
 }

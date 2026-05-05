@@ -354,6 +354,10 @@ message SensorState {
   Sensor model = 1;
   // Is the sensor indicating an active input?
   bool active = 2;
+  // Does this sensor have the behavior REACHED for the loc using a currently active route?
+  bool has_reached_behavior = 3;
+  // Does this sensor have the behavior ENTER for the loc using a currently active route?
+  bool has_enter_behavior = 4;
 }
 
 // State of a single signal

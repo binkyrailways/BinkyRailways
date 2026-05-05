@@ -1394,6 +1394,8 @@ class SensorState extends $pb.GeneratedMessage {
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'SensorState', package: const $pb.PackageName(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'binkyrailways.v1'), createEmptyInstance: create)
     ..aOM<$0.Sensor>(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'model', subBuilder: $0.Sensor.create)
     ..aOB(2, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'active')
+    ..aOB(3, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'hasReachedBehavior')
+    ..aOB(4, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'hasEnterBehavior')
     ..hasRequiredFields = false
   ;
 
@@ -1401,6 +1403,8 @@ class SensorState extends $pb.GeneratedMessage {
   factory SensorState({
     $0.Sensor? model,
     $core.bool? active,
+    $core.bool? hasReachedBehavior,
+    $core.bool? hasEnterBehavior,
   }) {
     final _result = create();
     if (model != null) {
@@ -1408,6 +1412,12 @@ class SensorState extends $pb.GeneratedMessage {
     }
     if (active != null) {
       _result.active = active;
+    }
+    if (hasReachedBehavior != null) {
+      _result.hasReachedBehavior = hasReachedBehavior;
+    }
+    if (hasEnterBehavior != null) {
+      _result.hasEnterBehavior = hasEnterBehavior;
     }
     return _result;
   }
@@ -1451,6 +1461,24 @@ class SensorState extends $pb.GeneratedMessage {
   $core.bool hasActive() => $_has(1);
   @$pb.TagNumber(2)
   void clearActive() => clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.bool get hasReachedBehavior => $_getBF(2);
+  @$pb.TagNumber(3)
+  set hasReachedBehavior($core.bool v) { $_setBool(2, v); }
+  @$pb.TagNumber(3)
+  $core.bool hasHasReachedBehavior() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearHasReachedBehavior() => clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.bool get hasEnterBehavior => $_getBF(3);
+  @$pb.TagNumber(4)
+  set hasEnterBehavior($core.bool v) { $_setBool(3, v); }
+  @$pb.TagNumber(4)
+  $core.bool hasHasEnterBehavior() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearHasEnterBehavior() => clearField(4);
 }
 
 class SignalState extends $pb.GeneratedMessage {
