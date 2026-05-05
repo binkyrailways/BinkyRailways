@@ -49,7 +49,7 @@ func (s *service) EvaluateLocPredicate(ctx context.Context, req *api.EvaluateLoc
 		}, nil
 	}
 	// Evaluate the predicate
-	result := false
+	result := perm == nil // No predicate -> all locs apply
 	if loc != nil && perm != nil {
 		result = perm.Evaluate(loc)
 	}
