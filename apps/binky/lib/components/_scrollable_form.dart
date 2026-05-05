@@ -31,18 +31,15 @@ class _ScrollableForm extends State<ScrollableForm> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraints) {
-      return SingleChildScrollView(
-        controller: _scrollController,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: constraints.maxHeight,
-          ),
-          child: IntrinsicHeight(
-            child: widget.child,
-          ),
+    return CustomScrollView(
+      controller: _scrollController,
+      slivers: [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          // This ensures the Column is at least as tall as the screen
+          child: widget.child,
         ),
-      );
-    });
+      ],
+    );
   }
 }

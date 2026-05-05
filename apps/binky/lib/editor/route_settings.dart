@@ -308,89 +308,6 @@ class _RouteSettingsState extends State<_RouteSettings> {
         children: crossingJunctionChildren,
       ),
     ));
-    final List<Widget> railPointChildren = [];
-    widget.route.railPoints.asMap().forEach((index, rpRef) {
-      railPointChildren.add(FutureBuilder<String>(
-          future: _formatRailPoint(widget.model, rpRef),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) {
-              return const ListTile(
-                leading: BinkyIcons.junction,
-                title: Text("Loading..."),
-              );
-            }
-            final description = snapshot.data!;
-            final menuItems = [
-              PopupMenuItem<String>(
-                  child: const Text('Remove'),
-                  onTap: () async {
-                    await widget.model
-                        .removeRouteRailPoint(widget.route.id, rpRef.id);
-                  }),
-            ];
-            if (index < widget.route.railPoints.length - 1) {
-              menuItems.insert(
-                  0,
-                  PopupMenuItem<String>(
-                    child: const Text("Move down"),
-                    onTap: () async {
-                      await widget.model
-                          .moveRouteRailPointDown(widget.route.id, rpRef.id);
-                    },
-                  ));
-            }
-            if (index > 0) {
-              menuItems.insert(
-                  0,
-                  PopupMenuItem<String>(
-                    child: const Text("Move up"),
-                    onTap: () async {
-                      await widget.model
-                          .moveRouteRailPointUp(widget.route.id, rpRef.id);
-                    },
-                  ));
-            }
-            return ListTile(
-              title: Text(description),
-              trailing: GestureDetector(
-                child: const Icon(Icons.more_vert),
-                onTapDown: (TapDownDetails details) {
-                  showMenu(
-                    context: context,
-                    position: RelativeRect.fromLTRB(details.globalPosition.dx,
-                        details.globalPosition.dy, 0, 0),
-                    items: menuItems,
-                    elevation: 8.0,
-                  );
-                },
-              ),
-            );
-          }));
-    });
-    railPointChildren.add(FutureBuilder<List<DropdownMenuItem<String>>>(
-      future: _addRailPointList(widget.model),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Text("Loading...");
-        }
-        return Container(
-            padding: const EdgeInsets.all(8),
-            child: DropdownButton<String>(
-              items: snapshot.data!,
-              onChanged: (value) {},
-              isDense: true,
-              isExpanded: true,
-              hint: const Text("Add..."),
-            ));
-      },
-    ));
-    children.add(SettingsHeader(
-      title: "Rail points (${widget.route.railPoints.length})",
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: railPointChildren,
-      ),
-    ));
 
     final List<Widget> outputChildren = [];
     for (var ows in widget.route.outputs) {
@@ -446,7 +363,7 @@ class _RouteSettingsState extends State<_RouteSettings> {
       },
     ));
     children.add(SettingsHeader(
-      title: "Output (${widget.route.outputs.length})",
+      title: "Outputs (${widget.route.outputs.length})",
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: outputChildren,
@@ -594,13 +511,100 @@ class _RouteSettingsState extends State<_RouteSettings> {
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: eventsChildren,
+      ),
+    ));
+
+    final List<Widget> railPointChildren = [];
+    widget.route.railPoints.asMap().forEach((index, rpRef) {
+      railPointChildren.add(FutureBuilder<String>(
+          future: _formatRailPoint(widget.model, rpRef),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const ListTile(
+                leading: BinkyIcons.junction,
+                title: Text("Loading..."),
+              );
+            }
+            final description = snapshot.data!;
+            final menuItems = [
+              PopupMenuItem<String>(
+                  child: const Text('Remove'),
+                  onTap: () async {
+                    await widget.model
+                        .removeRouteRailPoint(widget.route.id, rpRef.id);
+                  }),
+            ];
+            if (index < widget.route.railPoints.length - 1) {
+              menuItems.insert(
+                  0,
+                  PopupMenuItem<String>(
+                    child: const Text("Move down"),
+                    onTap: () async {
+                      await widget.model
+                          .moveRouteRailPointDown(widget.route.id, rpRef.id);
+                    },
+                  ));
+            }
+            if (index > 0) {
+              menuItems.insert(
+                  0,
+                  PopupMenuItem<String>(
+                    child: const Text("Move up"),
+                    onTap: () async {
+                      await widget.model
+                          .moveRouteRailPointUp(widget.route.id, rpRef.id);
+                    },
+                  ));
+            }
+            return ListTile(
+              title: Text(description),
+              trailing: GestureDetector(
+                child: const Icon(Icons.more_vert),
+                onTapDown: (TapDownDetails details) {
+                  showMenu(
+                    context: context,
+                    position: RelativeRect.fromLTRB(details.globalPosition.dx,
+                        details.globalPosition.dy, 0, 0),
+                    items: menuItems,
+                    elevation: 8.0,
+                  );
+                },
+              ),
+            );
+          }));
+    });
+
+    railPointChildren.add(FutureBuilder<List<DropdownMenuItem<String>>>(
+      future: _addRailPointList(widget.model),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Text("Loading...");
+        }
+        return Container(
+            padding: const EdgeInsets.all(8),
+            child: DropdownButton<String>(
+              items: snapshot.data!,
+              onChanged: (value) {},
+              isDense: true,
+              isExpanded: true,
+              hint: const Text("Add..."),
+            ));
+      },
+    ));
+    children.add(SettingsHeader(
+      title: "Rail points (${widget.route.railPoints.length})",
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: railPointChildren,
       ),
     ));
 
     return ScrollableForm(
         child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: children,
     ));
   }
