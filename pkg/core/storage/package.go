@@ -31,6 +31,7 @@ import (
 
 	"github.com/binkyrailways/BinkyRailways/pkg/core/model"
 	"github.com/binkyrailways/BinkyRailways/pkg/core/model/impl"
+	"github.com/samber/lo"
 	"golang.org/x/net/html/charset"
 )
 
@@ -438,43 +439,52 @@ func (p *packageImpl) SaveAs(path string) error {
 
 	// Now prepare for save
 	fmt.Println("SaveAs...")
-	p.mutex.Lock()
-	defer p.mutex.Unlock()
+	var loadedEntities []model.PersistentEntity
+	if err := func() error {
+		p.mutex.Lock()
+		defer p.mutex.Unlock()
 
-	// Update all parts
-	fmt.Println("updateEntityParts...")
-	if err := p.updateEntityParts(); err != nil {
-		return err
-	}
-
-	// Create archive
-	buf := bytes.Buffer{}
-	zf := zip.NewWriter(&buf)
-
-	// Add all parts
-	for uri, data := range p.parts {
-		w, err := zf.Create(uri)
-		if err != nil {
+		// Update all parts
+		fmt.Println("updateEntityParts...")
+		if err := p.updateEntityParts(); err != nil {
 			return err
 		}
-		if _, err := io.Copy(w, bytes.NewReader(data)); err != nil {
+
+		// Create archive
+		buf := bytes.Buffer{}
+		zf := zip.NewWriter(&buf)
+
+		// Add all parts
+		for uri, data := range p.parts {
+			w, err := zf.Create(uri)
+			if err != nil {
+				return err
+			}
+			if _, err := io.Copy(w, bytes.NewReader(data)); err != nil {
+				return err
+			}
+		}
+
+		// Close archive
+		if err := zf.Close(); err != nil {
 			return err
 		}
-	}
 
-	// Close archive
-	if err := zf.Close(); err != nil {
-		return err
-	}
+		// Write to disk
+		fmt.Println("WriteFile...")
+		if err := os.WriteFile(path, buf.Bytes(), 0644); err != nil {
+			return err
+		}
 
-	// Write to disk
-	fmt.Println("WriteFile...")
-	if err := os.WriteFile(path, buf.Bytes(), 0644); err != nil {
+		// Capture all entities
+		loadedEntities = lo.Values(p.loadedEntities)
+		return nil
+	}(); err != nil {
 		return err
 	}
 
 	// Call AfterSave on entities
-	for _, entity := range p.loadedEntities {
+	for _, entity := range loadedEntities {
 		if asEntity, ok := entity.(afterSave); ok {
 			if err := asEntity.AfterSave(path); err != nil {
 				return err

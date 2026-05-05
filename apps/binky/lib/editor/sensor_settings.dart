@@ -169,6 +169,19 @@ class _SensorSettingsState extends State<_SensorSettings> {
           },
           items: _blockIds(),
         ),
+        SettingsDropdownField<BinarySensorType>(
+          label: "Type",
+          value: widget.sensor.binarySensor.sensorType,
+          onChanged: (value) {
+            if ((value != null) &&
+                (value != widget.sensor.binarySensor.sensorType)) {
+              _update((x) {
+                x.binarySensor.sensorType = value;
+              });
+            }
+          },
+          items: _sensorTypeItems,
+        ),
         const SettingsHeader(title: "Position"),
         PositionSettings(
             editorCtx: widget.editorCtx,
@@ -232,6 +245,14 @@ class _SensorSettingsState extends State<_SensorSettings> {
             value: e,
           ))
       .toList();
+
+  static final List<DropdownMenuItem<BinarySensorType>> _sensorTypeItems =
+      BinarySensorType.values
+          .map((e) => DropdownMenuItem<BinarySensorType>(
+                child: Text(e.name),
+                value: e,
+              ))
+          .toList();
 
   List<ListTile> _buildUsedBy() {
     final routes = widget.routes

@@ -3929,11 +3929,20 @@ class SensorRef extends $pb.GeneratedMessage {
 
 class BinarySensor extends $pb.GeneratedMessage {
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'BinarySensor', package: const $pb.PackageName(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'binkyrailways.v1'), createEmptyInstance: create)
+    ..e<BinarySensorType>(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'sensorType', $pb.PbFieldType.OE, defaultOrMaker: BinarySensorType.BST_GLOBAL, valueOf: BinarySensorType.valueOf, enumValues: BinarySensorType.values)
     ..hasRequiredFields = false
   ;
 
   BinarySensor._() : super();
-  factory BinarySensor() => create();
+  factory BinarySensor({
+    BinarySensorType? sensorType,
+  }) {
+    final _result = create();
+    if (sensorType != null) {
+      _result.sensorType = sensorType;
+    }
+    return _result;
+  }
   factory BinarySensor.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
   factory BinarySensor.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
   @$core.Deprecated(
@@ -3954,6 +3963,15 @@ class BinarySensor extends $pb.GeneratedMessage {
   @$core.pragma('dart2js:noInline')
   static BinarySensor getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<BinarySensor>(create);
   static BinarySensor? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  BinarySensorType get sensorType => $_getN(0);
+  @$pb.TagNumber(1)
+  set sensorType(BinarySensorType v) { setField(1, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasSensorType() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearSensorType() => clearField(1);
 }
 
 class Signal extends $pb.GeneratedMessage {

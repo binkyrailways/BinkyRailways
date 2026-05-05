@@ -40,8 +40,11 @@ func (dst *Sensor) FromModel(ctx context.Context, src model.Sensor) error {
 		}
 	}
 	dst.Shape.FromModel(ctx, src.GetShape())
-	if _, ok := src.(model.BinarySensor); ok {
+	if x, ok := src.(model.BinarySensor); ok {
 		dst.BinarySensor = &BinarySensor{}
+		if err := dst.BinarySensor.FromModel(ctx, x); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -80,5 +83,10 @@ func (src *Sensor) ToModel(ctx context.Context, dst model.Sensor) error {
 	multierr.AppendInto(&err, dst.SetAddress(ctx, addr))
 	multierr.AppendInto(&err, dst.SetShape(shape))
 	multierr.AppendInto(&err, dst.SetBlock(block))
+	if x, ok := dst.(model.BinarySensor); ok {
+		if src.BinarySensor != nil {
+			multierr.AppendInto(&err, src.BinarySensor.ToModel(ctx, x))
+		}
+	}
 	return err
 }

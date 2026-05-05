@@ -18,11 +18,15 @@
 package impl
 
 import (
+	"context"
+
 	"github.com/binkyrailways/BinkyRailways/pkg/core/model"
 )
 
 type binarySensor struct {
 	sensor
+
+	BinarySensorType model.BinarySensorType `xml:"BinarySensorType"`
 }
 
 var _ model.BinarySensor = &binarySensor{}
@@ -43,4 +47,23 @@ func (bs *binarySensor) GetEntityType() string {
 // Accept a visit by the given visitor
 func (bs *binarySensor) Accept(v model.EntityVisitor) interface{} {
 	return v.VisitBinarySensor(bs)
+}
+
+// Type of binary sensor
+func (bs *binarySensor) GetBinarySensorType() model.BinarySensorType {
+	if bs.BinarySensorType == "" {
+		return model.BinarySensorTypeGlobal
+	}
+	return bs.BinarySensorType
+}
+
+func (bs *binarySensor) SetBinarySensorType(ctx context.Context, value model.BinarySensorType) error {
+	if value == model.BinarySensorTypeGlobal {
+		value = ""
+	}
+	if value != bs.BinarySensorType {
+		bs.BinarySensorType = value
+		bs.OnModified()
+	}
+	return nil
 }
