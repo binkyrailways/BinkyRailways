@@ -133,6 +133,38 @@ interval:
             payload: !lambda |-
                 return (id(io4_pin8).state) ? "ON" : "OFF";
             topic: /binky/m6/io4_pin8/sensor/state
+        - mqtt.publish:
+            payload: !lambda |-
+                return (id(iotiny1_pin1).state) ? "ON" : "OFF";
+            topic: /binky/m6/iotiny1_pin1/sensor/state
+        - mqtt.publish:
+            payload: !lambda |-
+                return (id(iotiny1_pin2).state) ? "ON" : "OFF";
+            topic: /binky/m6/iotiny1_pin2/sensor/state
+        - mqtt.publish:
+            payload: !lambda |-
+                return (id(iotiny1_pin3).state) ? "ON" : "OFF";
+            topic: /binky/m6/iotiny1_pin3/sensor/state
+        - mqtt.publish:
+            payload: !lambda |-
+                return (id(iotiny1_pin4).state) ? "ON" : "OFF";
+            topic: /binky/m6/iotiny1_pin4/sensor/state
+        - mqtt.publish:
+            payload: !lambda |-
+                return (id(iotiny1_pin5).state) ? "ON" : "OFF";
+            topic: /binky/m6/iotiny1_pin5/sensor/state
+        - mqtt.publish:
+            payload: !lambda |-
+                return (id(iotiny1_pin6).state) ? "ON" : "OFF";
+            topic: /binky/m6/iotiny1_pin6/sensor/state
+        - mqtt.publish:
+            payload: !lambda |-
+                return (id(iotiny1_pin7).state) ? "ON" : "OFF";
+            topic: /binky/m6/iotiny1_pin7/sensor/state
+        - mqtt.publish:
+            payload: !lambda |-
+                return (id(iotiny1_pin8).state) ? "ON" : "OFF";
+            topic: /binky/m6/iotiny1_pin8/sensor/state
 binary_sensor:
     - platform: gpio
       id: ios1_pin1
@@ -542,6 +574,142 @@ binary_sensor:
             - switch.turn_off: led_red
       filters:
         - delayed_on_off: 25ms
+    - platform: gpio
+      id: iotiny1_pin1
+      name: iotiny1_pin1
+      state_topic: /binky/m6/iotiny1_pin1/sensor/state
+      qos: 1
+      pin:
+        number: "0"
+        pcf8574: iotiny1
+        mode:
+            input: true
+      on_state:
+        then:
+            - switch.turn_on: led_red
+            - delay: 0.2s
+            - switch.turn_off: led_red
+      filters:
+        - delayed_on_off: 25ms
+    - platform: gpio
+      id: iotiny1_pin2
+      name: iotiny1_pin2
+      state_topic: /binky/m6/iotiny1_pin2/sensor/state
+      qos: 1
+      pin:
+        number: "1"
+        pcf8574: iotiny1
+        mode:
+            input: true
+      on_state:
+        then:
+            - switch.turn_on: led_red
+            - delay: 0.2s
+            - switch.turn_off: led_red
+      filters:
+        - delayed_on_off: 25ms
+    - platform: gpio
+      id: iotiny1_pin3
+      name: iotiny1_pin3
+      state_topic: /binky/m6/iotiny1_pin3/sensor/state
+      qos: 1
+      pin:
+        number: "2"
+        pcf8574: iotiny1
+        mode:
+            input: true
+      on_state:
+        then:
+            - switch.turn_on: led_red
+            - delay: 0.2s
+            - switch.turn_off: led_red
+      filters:
+        - delayed_on_off: 25ms
+    - platform: gpio
+      id: iotiny1_pin4
+      name: iotiny1_pin4
+      state_topic: /binky/m6/iotiny1_pin4/sensor/state
+      qos: 1
+      pin:
+        number: "3"
+        pcf8574: iotiny1
+        mode:
+            input: true
+      on_state:
+        then:
+            - switch.turn_on: led_red
+            - delay: 0.2s
+            - switch.turn_off: led_red
+      filters:
+        - delayed_on_off: 25ms
+    - platform: gpio
+      id: iotiny1_pin5
+      name: iotiny1_pin5
+      state_topic: /binky/m6/iotiny1_pin5/sensor/state
+      qos: 1
+      pin:
+        number: "4"
+        pcf8574: iotiny1
+        mode:
+            input: true
+      on_state:
+        then:
+            - switch.turn_on: led_red
+            - delay: 0.2s
+            - switch.turn_off: led_red
+      filters:
+        - delayed_on_off: 25ms
+    - platform: gpio
+      id: iotiny1_pin6
+      name: iotiny1_pin6
+      state_topic: /binky/m6/iotiny1_pin6/sensor/state
+      qos: 1
+      pin:
+        number: "5"
+        pcf8574: iotiny1
+        mode:
+            input: true
+      on_state:
+        then:
+            - switch.turn_on: led_red
+            - delay: 0.2s
+            - switch.turn_off: led_red
+      filters:
+        - delayed_on_off: 25ms
+    - platform: gpio
+      id: iotiny1_pin7
+      name: iotiny1_pin7
+      state_topic: /binky/m6/iotiny1_pin7/sensor/state
+      qos: 1
+      pin:
+        number: "6"
+        pcf8574: iotiny1
+        mode:
+            input: true
+      on_state:
+        then:
+            - switch.turn_on: led_red
+            - delay: 0.2s
+            - switch.turn_off: led_red
+      filters:
+        - delayed_on_off: 25ms
+    - platform: gpio
+      id: iotiny1_pin8
+      name: iotiny1_pin8
+      state_topic: /binky/m6/iotiny1_pin8/sensor/state
+      qos: 1
+      pin:
+        number: "7"
+        pcf8574: iotiny1
+        mode:
+            input: true
+      on_state:
+        then:
+            - switch.turn_on: led_red
+            - delay: 0.2s
+            - switch.turn_off: led_red
+      filters:
+        - delayed_on_off: 25ms
 button:
     - platform: restart
       id: reboot
@@ -591,3 +759,6 @@ mcp23017:
       address: "0x25"
     - id: io4
       address: "0x20"
+pcf8574:
+    - id: iotiny1
+      address: "0x27"
