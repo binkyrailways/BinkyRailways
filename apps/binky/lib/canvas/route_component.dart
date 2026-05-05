@@ -59,15 +59,7 @@ class RouteComponent extends EntityComponent {
         linePaint.style = PaintingStyle.stroke;
 
         canvas.save();
-        final start = getFrom(route);
-        final end = getTo(route);
-        final intermediates = getIntermediates(route, start, end);
-        var path = Path();
-        path.moveTo(start[0].x, start[0].y);
-        for (var p in intermediates) {
-          path.lineTo(p.x, p.y);
-        }
-        path.lineTo(end[0].x, end[0].y);
+        final path = getPath(route);
         canvas.drawPath(path, linePaint);
         canvas.restore();
       }
@@ -75,6 +67,20 @@ class RouteComponent extends EntityComponent {
   }
 
   bool isVisible() => false;
+
+  @protected
+  Path getPath(mapi.Route route) {
+    final start = getFrom(route);
+    final end = getTo(route);
+    final intermediates = getIntermediates(route, start, end);
+    var path = Path();
+    path.moveTo(start[0].x, start[0].y);
+    for (var p in intermediates) {
+      path.lineTo(p.x, p.y);
+    }
+    //path.lineTo(end[0].x, end[0].y);
+    return path;
+  }
 
   @protected
   List<Vector2> getFrom(mapi.Route route) => _getEndpoint(route.from);

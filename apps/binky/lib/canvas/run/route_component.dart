@@ -87,17 +87,7 @@ class RouteComponent extends common.RouteComponent {
           ..strokeWidth = 4
           ..style = PaintingStyle.stroke;
 
-        final start = getFrom(route);
-        final end = getTo(route);
-        final intermediates = getIntermediates(route, start, end);
-
-        var path = Path();
-        path.moveTo(start[0].x, start[0].y);
-        for (var p in intermediates) {
-          path.lineTo(p.x, p.y);
-        }
-        path.lineTo(end[0].x, end[0].y);
-
+        final path = getPath(route);
         if (isNext) {
           canvas.drawPath(path, linePaint);
           /*canvas.drawPath(

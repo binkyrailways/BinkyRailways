@@ -68,6 +68,22 @@ class ModuleComponent extends common.ModuleComponent with Tappable {
     final List<mapi.Signal> signals = [];
     final List<mapi.RailPoint> railPoints = [];
 
+    // Load routes
+    for (var routeRef in model.routes) {
+      final route = await modelModel.getRoute(routeRef.id);
+      add(RouteComponent(viewSettings,
+          editorCtx: editorCtx,
+          module: model,
+          blocks: blocks,
+          edges: edges,
+          junctions: junctions,
+          sensors: sensors,
+          railPoints: railPoints,
+          modelModel: modelModel,
+          game: game,
+          route: route));
+    }
+
     // Load blocks
     for (var blockRef in model.blocks) {
       final block = await modelModel.getBlock(blockRef.id);
@@ -122,22 +138,6 @@ class ModuleComponent extends common.ModuleComponent with Tappable {
           model: railPoint,
           modelModel: modelModel,
           game: game));
-    }
-
-    // Load routes
-    for (var routeRef in model.routes) {
-      final route = await modelModel.getRoute(routeRef.id);
-      add(RouteComponent(viewSettings,
-          editorCtx: editorCtx,
-          module: model,
-          blocks: blocks,
-          edges: edges,
-          junctions: junctions,
-          sensors: sensors,
-          railPoints: railPoints,
-          modelModel: modelModel,
-          game: game,
-          route: route));
     }
   }
 }
