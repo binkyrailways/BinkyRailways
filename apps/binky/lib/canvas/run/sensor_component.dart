@@ -66,9 +66,6 @@ class SensorComponent extends common.SensorComponent with Tappable {
     if (sState.hasReachedBehavior) {
       return BinkyColors.reachedSensorOfSelectedRouteBg;
     }
-    if (sState.hasEnterBehavior) {
-      return BinkyColors.enterSensorOfSelectedRouteBg;
-    }
     return BinkyColors.inactiveSensorBg;
   }
 }
