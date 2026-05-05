@@ -197,6 +197,8 @@ type BinarySensor struct {
 }
 
 type BinarySensorFilters struct {
+	DelayedOn    string `yaml:"delayed_on,omitempty"`
+	DelayedOff   string `yaml:"delayed_off,omitempty"`
 	DelayedOnOff string `yaml:"delayed_on_off,omitempty"`
 }
 
