@@ -51,6 +51,9 @@ class RouteEventSettings extends StatefulWidget {
 class _RouteEventSettingsState extends State<RouteEventSettings> {
   int? _matchedIndex;
   final Map<int, String?> _errorMessages = {};
+  // Controllers for the appliesTo TextFormFields, one per behavior.
+  // Synchronised with behavior data whenever a fresh route snapshot is received.
+  final List<TextEditingController> _controllers = [];
 
   @override
   void initState() {
@@ -63,6 +66,38 @@ class _RouteEventSettingsState extends State<RouteEventSettings> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.selectedLocId != widget.selectedLocId) {
       _evaluateMatchingBehavior();
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in _controllers) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  /// Ensure [_controllers] has exactly [count] entries and sync their text
+  /// from [behaviors].  This must be called synchronously from within the
+  /// [FutureBuilder] builder so that the controllers reflect the current data
+  /// before the [TextFormField] widgets are laid out.
+  void _syncControllers(List<RouteEventBehavior> behaviors) {
+    final len = behaviors.length;
+    // Remove surplus controllers
+    while (_controllers.length > len) {
+      _controllers.removeLast().dispose();
+    }
+    // Add missing controllers
+    while (_controllers.length < len) {
+      _controllers.add(TextEditingController());
+    }
+    // Sync text from model -> controller (no-op during normal typing,
+    // catches reorders / external mutations)
+    for (var i = 0; i < len; i++) {
+      final text = behaviors[i].appliesTo;
+      if (_controllers[i].text != text) {
+        _controllers[i].text = text;
+      }
     }
   }
 
@@ -108,6 +143,7 @@ class _RouteEventSettingsState extends State<RouteEventSettings> {
           }
           final route = snapshot.data!;
           final event = route.events[widget.eventIndex];
+          _syncControllers(event.behaviors);
           return SizedBox(
             width: screenWidth / 2,
             child: Column(
@@ -143,7 +179,7 @@ class _RouteEventSettingsState extends State<RouteEventSettings> {
                         children: [
                           Expanded(
                             child: TextFormField(
-                              initialValue: bhv.appliesTo,
+                              controller: _controllers[index],
                               onChanged: (value) async {
                                 await widget.update((update) {
                                   update.behaviors[index].appliesTo = value;
