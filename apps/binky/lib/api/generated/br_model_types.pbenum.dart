@@ -208,6 +208,21 @@ class Shape extends $pb.ProtobufEnum {
   const Shape._($core.int v, $core.String n) : super(v, n);
 }
 
+class BinarySensorType extends $pb.ProtobufEnum {
+  static const BinarySensorType BST_GLOBAL = BinarySensorType._(0, const $core.bool.fromEnvironment('protobuf.omit_enum_names') ? '' : 'BST_GLOBAL');
+  static const BinarySensorType BST_LOCAL = BinarySensorType._(1, const $core.bool.fromEnvironment('protobuf.omit_enum_names') ? '' : 'BST_LOCAL');
+
+  static const $core.List<BinarySensorType> values = <BinarySensorType> [
+    BST_GLOBAL,
+    BST_LOCAL,
+  ];
+
+  static final $core.Map<$core.int, BinarySensorType> _byValue = $pb.ProtobufEnum.initByValue(values);
+  static BinarySensorType? valueOf($core.int value) => _byValue[value];
+
+  const BinarySensorType._($core.int v, $core.String n) : super(v, n);
+}
+
 class BlockSignalType extends $pb.ProtobufEnum {
   static const BlockSignalType ENTRY = BlockSignalType._(0, const $core.bool.fromEnvironment('protobuf.omit_enum_names') ? '' : 'ENTRY');
   static const BlockSignalType EXIT = BlockSignalType._(1, const $core.bool.fromEnvironment('protobuf.omit_enum_names') ? '' : 'EXIT');

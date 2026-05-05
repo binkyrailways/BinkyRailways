@@ -774,7 +774,15 @@ message SensorRef {
 
 // Sub type of Sensor
 message BinarySensor {
-  // No additional fields
+  // Type of sensor
+  BinarySensorType sensor_type = 1;
+}
+
+enum BinarySensorType {
+  // GLOBAL indicates a sensor that detection occupancy on a global level (e.g. current detection)
+  BST_GLOBAL = 0;
+  // LOCAL indicates a sensor that detection occupancy on a local level (e.g. Hall sensor)
+  BST_LOCAL = 1;
 }
 
 // Signal on the track

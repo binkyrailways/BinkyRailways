@@ -146,6 +146,17 @@ const Shape$json = const {
 
 /// Descriptor for `Shape`. Decode as a `google.protobuf.EnumDescriptorProto`.
 final $typed_data.Uint8List shapeDescriptor = $convert.base64Decode('CgVTaGFwZRIKCgZDSVJDTEUQABIMCghUUklBTkdMRRABEgoKBlNRVUFSRRACEgsKB0RJQU1PTkQQAw==');
+@$core.Deprecated('Use binarySensorTypeDescriptor instead')
+const BinarySensorType$json = const {
+  '1': 'BinarySensorType',
+  '2': const [
+    const {'1': 'BST_GLOBAL', '2': 0},
+    const {'1': 'BST_LOCAL', '2': 1},
+  ],
+};
+
+/// Descriptor for `BinarySensorType`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List binarySensorTypeDescriptor = $convert.base64Decode('ChBCaW5hcnlTZW5zb3JUeXBlEg4KCkJTVF9HTE9CQUwQABINCglCU1RfTE9DQUwQAQ==');
 @$core.Deprecated('Use blockSignalTypeDescriptor instead')
 const BlockSignalType$json = const {
   '1': 'BlockSignalType',
@@ -763,10 +774,13 @@ final $typed_data.Uint8List sensorRefDescriptor = $convert.base64Decode('CglTZW5
 @$core.Deprecated('Use binarySensorDescriptor instead')
 const BinarySensor$json = const {
   '1': 'BinarySensor',
+  '2': const [
+    const {'1': 'sensor_type', '3': 1, '4': 1, '5': 14, '6': '.binkyrailways.v1.BinarySensorType', '10': 'sensorType'},
+  ],
 };
 
 /// Descriptor for `BinarySensor`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List binarySensorDescriptor = $convert.base64Decode('CgxCaW5hcnlTZW5zb3I=');
+final $typed_data.Uint8List binarySensorDescriptor = $convert.base64Decode('CgxCaW5hcnlTZW5zb3ISQwoLc2Vuc29yX3R5cGUYASABKA4yIi5iaW5reXJhaWx3YXlzLnYxLkJpbmFyeVNlbnNvclR5cGVSCnNlbnNvclR5cGU=');
 @$core.Deprecated('Use signalDescriptor instead')
 const Signal$json = const {
   '1': 'Signal',
