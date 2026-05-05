@@ -61,10 +61,35 @@ func (fs *DeviceFileSet) createBinarySensor(
 	sensor.Pin = &Pin{
 		Number: fmt.Sprintf("%d", pin.GetIndex()-1),
 	}
-	sensor.Filters = []*BinarySensorFilters{
-		{
-			DelayedOnOff: "25ms",
-		},
+
+	// Link sensor type
+	isGlobal := true
+	if lw := objModel.GetLocalWorker(); lw != nil {
+		alias := lw.GetAlias()
+		if objModel.GetUseGlobalAddress() {
+			alias = "GLOBAL"
+		}
+		addr := alias + "/" + string(objModel.GetObjectID())
+		if cs := lw.GetCommandStation(); cs != nil {
+			if pkg := cs.GetPackage(); pkg != nil {
+				pkg.ForEachModule(func(m model.Module) {
+					m.GetSensors().ForEach(func(s model.Sensor) {
+						if s.GetAddress().Value == addr {
+							if bs, ok := s.(model.BinarySensor); ok {
+								isGlobal = bs.GetBinarySensorType() == model.BinarySensorTypeGlobal
+							}
+						}
+					})
+				})
+			}
+		}
+	}
+	if isGlobal {
+		sensor.Filters = []*BinarySensorFilters{
+			{
+				DelayedOnOff: "25ms",
+			},
+		}
 	}
 	platform.ConfigureBinarySensor(&sensor)
 
