@@ -31,6 +31,7 @@ import 'package:flutter/services.dart';
 import './route_behaviors_copier.dart';
 import './route_event_settings.dart';
 import './route_events_dialog.dart';
+import './route_event_dialog.dart';
 
 class RouteSettings extends StatelessWidget {
   const RouteSettings({Key? key}) : super(key: key);
@@ -307,89 +308,6 @@ class _RouteSettingsState extends State<_RouteSettings> {
         children: crossingJunctionChildren,
       ),
     ));
-    final List<Widget> railPointChildren = [];
-    widget.route.railPoints.asMap().forEach((index, rpRef) {
-      railPointChildren.add(FutureBuilder<String>(
-          future: _formatRailPoint(widget.model, rpRef),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) {
-              return const ListTile(
-                leading: BinkyIcons.junction,
-                title: Text("Loading..."),
-              );
-            }
-            final description = snapshot.data!;
-            final menuItems = [
-              PopupMenuItem<String>(
-                  child: const Text('Remove'),
-                  onTap: () async {
-                    await widget.model
-                        .removeRouteRailPoint(widget.route.id, rpRef.id);
-                  }),
-            ];
-            if (index < widget.route.railPoints.length - 1) {
-              menuItems.insert(
-                  0,
-                  PopupMenuItem<String>(
-                    child: const Text("Move down"),
-                    onTap: () async {
-                      await widget.model
-                          .moveRouteRailPointDown(widget.route.id, rpRef.id);
-                    },
-                  ));
-            }
-            if (index > 0) {
-              menuItems.insert(
-                  0,
-                  PopupMenuItem<String>(
-                    child: const Text("Move up"),
-                    onTap: () async {
-                      await widget.model
-                          .moveRouteRailPointUp(widget.route.id, rpRef.id);
-                    },
-                  ));
-            }
-            return ListTile(
-              title: Text(description),
-              trailing: GestureDetector(
-                child: const Icon(Icons.more_vert),
-                onTapDown: (TapDownDetails details) {
-                  showMenu(
-                    context: context,
-                    position: RelativeRect.fromLTRB(details.globalPosition.dx,
-                        details.globalPosition.dy, 0, 0),
-                    items: menuItems,
-                    elevation: 8.0,
-                  );
-                },
-              ),
-            );
-          }));
-    });
-    railPointChildren.add(FutureBuilder<List<DropdownMenuItem<String>>>(
-      future: _addRailPointList(widget.model),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Text("Loading...");
-        }
-        return Container(
-            padding: const EdgeInsets.all(8),
-            child: DropdownButton<String>(
-              items: snapshot.data!,
-              onChanged: (value) {},
-              isDense: true,
-              isExpanded: true,
-              hint: const Text("Add..."),
-            ));
-      },
-    ));
-    children.add(SettingsHeader(
-      title: "Rail points (${widget.route.railPoints.length})",
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: railPointChildren,
-      ),
-    ));
 
     final List<Widget> outputChildren = [];
     for (var ows in widget.route.outputs) {
@@ -445,7 +363,7 @@ class _RouteSettingsState extends State<_RouteSettings> {
       },
     ));
     children.add(SettingsHeader(
-      title: "Output (${widget.route.outputs.length})",
+      title: "Outputs (${widget.route.outputs.length})",
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: outputChildren,
@@ -518,82 +436,13 @@ class _RouteSettingsState extends State<_RouteSettings> {
                 showDialog(
                     context: context,
                     builder: (context) {
-                      return StatefulBuilder(builder: ((context, setState) {
-                        return SimpleDialog(
-                          title: Text(description),
-                          children: [
-                            RouteEventSettings(
-                              model: widget.model,
-                              routeId: widget.route.id,
-                              eventIndex: index,
-                              update: (editor) async {
-                                await _update((update) {
-                                  editor(update.events[index]);
-                                });
-                                // Rebuild dialog content
-                                setState(() {});
-                              },
-                              removeBehavior: (index) async {
-                                await widget.model.removeRouteEventBehavior(
-                                    widget.route.id, evt.sensor.id, index);
-                                // Rebuild dialog content
-                                setState(() {});
-                              },
-                              moveBehaviorUp: (index) async {
-                                await widget.model.moveRouteEventBehaviorUp(
-                                    widget.route.id, evt.sensor.id, index);
-                                setState(() {});
-                              },
-                              moveBehaviorDown: (index) async {
-                                await widget.model.moveRouteEventBehaviorDown(
-                                    widget.route.id, evt.sensor.id, index);
-                                setState(() {});
-                              },
-                            ),
-                            Row(children: [
-                              TextButton(
-                                child: const Text("Add..."),
-                                onPressed: () async {
-                                  await widget.model.addRouteEventBehavior(
-                                      widget.route.id, evt.sensor.id);
-                                  // Rebuild dialog content
-                                  setState(() {});
-                                },
-                              ),
-                              TextButton(
-                                child: const Text("Add Enter"),
-                                onPressed: () async {
-                                  final r = await widget.model
-                                      .addRouteEventBehavior(
-                                          widget.route.id, evt.sensor.id);
-                                  final updatedEvt = r.events.firstWhere(
-                                      (x) => x.sensor.id == evt.sensor.id);
-                                  updatedEvt.behaviors.last.stateBehavior =
-                                      RouteStateBehavior.RSB_ENTER;
-                                  await widget.model.updateRoute(r);
-                                  // Rebuild dialog content
-                                  setState(() {});
-                                },
-                              ),
-                              TextButton(
-                                child: const Text("Add Reached"),
-                                onPressed: () async {
-                                  final r = await widget.model
-                                      .addRouteEventBehavior(
-                                          widget.route.id, evt.sensor.id);
-                                  final updatedEvt = r.events.firstWhere(
-                                      (x) => x.sensor.id == evt.sensor.id);
-                                  updatedEvt.behaviors.last.stateBehavior =
-                                      RouteStateBehavior.RSB_REACHED;
-                                  await widget.model.updateRoute(r);
-                                  // Rebuild dialog content
-                                  setState(() {});
-                                },
-                              ),
-                            ]),
-                          ],
-                        );
-                      }));
+                      return RouteEventDialog(
+                        model: widget.model,
+                        route: widget.route,
+                        eventIndex: index,
+                        description: description,
+                        update: _update,
+                      );
                     });
               },
             );
@@ -662,13 +511,100 @@ class _RouteSettingsState extends State<_RouteSettings> {
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: eventsChildren,
+      ),
+    ));
+
+    final List<Widget> railPointChildren = [];
+    widget.route.railPoints.asMap().forEach((index, rpRef) {
+      railPointChildren.add(FutureBuilder<String>(
+          future: _formatRailPoint(widget.model, rpRef),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const ListTile(
+                leading: BinkyIcons.junction,
+                title: Text("Loading..."),
+              );
+            }
+            final description = snapshot.data!;
+            final menuItems = [
+              PopupMenuItem<String>(
+                  child: const Text('Remove'),
+                  onTap: () async {
+                    await widget.model
+                        .removeRouteRailPoint(widget.route.id, rpRef.id);
+                  }),
+            ];
+            if (index < widget.route.railPoints.length - 1) {
+              menuItems.insert(
+                  0,
+                  PopupMenuItem<String>(
+                    child: const Text("Move down"),
+                    onTap: () async {
+                      await widget.model
+                          .moveRouteRailPointDown(widget.route.id, rpRef.id);
+                    },
+                  ));
+            }
+            if (index > 0) {
+              menuItems.insert(
+                  0,
+                  PopupMenuItem<String>(
+                    child: const Text("Move up"),
+                    onTap: () async {
+                      await widget.model
+                          .moveRouteRailPointUp(widget.route.id, rpRef.id);
+                    },
+                  ));
+            }
+            return ListTile(
+              title: Text(description),
+              trailing: GestureDetector(
+                child: const Icon(Icons.more_vert),
+                onTapDown: (TapDownDetails details) {
+                  showMenu(
+                    context: context,
+                    position: RelativeRect.fromLTRB(details.globalPosition.dx,
+                        details.globalPosition.dy, 0, 0),
+                    items: menuItems,
+                    elevation: 8.0,
+                  );
+                },
+              ),
+            );
+          }));
+    });
+
+    railPointChildren.add(FutureBuilder<List<DropdownMenuItem<String>>>(
+      future: _addRailPointList(widget.model),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Text("Loading...");
+        }
+        return Container(
+            padding: const EdgeInsets.all(8),
+            child: DropdownButton<String>(
+              items: snapshot.data!,
+              onChanged: (value) {},
+              isDense: true,
+              isExpanded: true,
+              hint: const Text("Add..."),
+            ));
+      },
+    ));
+    children.add(SettingsHeader(
+      title: "Rail points (${widget.route.railPoints.length})",
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: railPointChildren,
       ),
     ));
 
     return ScrollableForm(
         child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: children,
     ));
   }
