@@ -74,7 +74,8 @@ func (fs *DeviceFileSet) createBinarySensor(
 			if pkg := cs.GetPackage(); pkg != nil {
 				pkg.ForEachModule(func(m model.Module) {
 					m.GetSensors().ForEach(func(s model.Sensor) {
-						if s.GetAddress().Value == addr {
+						sensorAddr := s.GetAddress()
+						if sensorAddr.Network.Type == model.AddressTypeBinkyNet && sensorAddr.Value == addr {
 							if bs, ok := s.(model.BinarySensor); ok {
 								isGlobal = bs.GetBinarySensorType() == model.BinarySensorTypeGlobal
 							}
