@@ -674,6 +674,8 @@ binary_sensor:
             - switch.turn_on: led_red
             - delay: 0.2s
             - switch.turn_off: led_red
+      filters:
+        - delayed_on: 1s
     - platform: gpio
       id: iotiny1_pin7
       name: iotiny1_pin7
@@ -706,6 +708,8 @@ binary_sensor:
             - switch.turn_on: led_red
             - delay: 0.2s
             - switch.turn_off: led_red
+      filters:
+        - delayed_on: 1s
 button:
     - platform: restart
       id: reboot
