@@ -17,12 +17,16 @@
 
 package state
 
-import "github.com/binkyrailways/BinkyRailways/pkg/core/model"
+import (
+	"context"
+
+	"github.com/binkyrailways/BinkyRailways/pkg/core/model"
+)
 
 // RouteEventBehavior specifies the state of a single route event behavior.
 type RouteEventBehavior interface {
 	// Does this behavior apply to the given loc?
-	AppliesTo(loc Loc) bool
+	AppliesTo(ctx context.Context, loc Loc) bool
 
 	// How is the state of the route changed.
 	GetStateBehavior() model.RouteStateBehavior

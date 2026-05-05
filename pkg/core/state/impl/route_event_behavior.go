@@ -18,6 +18,8 @@
 package impl
 
 import (
+	"context"
+
 	"github.com/binkyrailways/BinkyRailways/pkg/core/model"
 	"github.com/binkyrailways/BinkyRailways/pkg/core/state"
 )
@@ -28,22 +30,26 @@ type RouteEventBehavior interface {
 }
 
 type routeEventBehavior struct {
-	entity model.RouteEventBehavior
+	entity    model.RouteEventBehavior
+	appliesTo state.LocPredicate
 }
 
 // Create a new entity
-func newRouteEventBehavior(entity model.RouteEventBehavior, railway Railway) RouteEventBehavior {
+func newRouteEventBehavior(entity model.RouteEventBehavior, railway Railway) (RouteEventBehavior, error) {
 	rb := &routeEventBehavior{
 		entity: entity,
 	}
-	//	appliesTo = new LocPredicateState(behavior.AppliesTo, railwayState); // TODO
-	return rb
+	var err error
+	rb.appliesTo, err = newLocPredicate(railway, entity.GetAppliesTo())
+	if err != nil {
+		return nil, err
+	}
+	return rb, nil
 }
 
 // Does this behavior apply to the given loc?
-func (rb *routeEventBehavior) AppliesTo(loc state.Loc) bool {
-	//	return appliesTo.Evaluate(loc);
-	return true // TODO
+func (rb *routeEventBehavior) AppliesTo(ctx context.Context, loc state.Loc) bool {
+	return rb.appliesTo.Evaluate(ctx, loc)
 }
 
 // How is the state of the route changed.
