@@ -20,6 +20,7 @@ package v1
 import (
 	context "context"
 
+	"github.com/binkyrailways/BinkyRailways/pkg/core/model"
 	"github.com/binkyrailways/BinkyRailways/pkg/core/state"
 )
 
@@ -30,5 +31,17 @@ func (dst *SensorState) FromState(ctx context.Context, src state.Sensor) error {
 		return err
 	}
 	dst.Active = src.GetActive().GetActual(ctx)
+	// Check behaviors
+	src.GetRailway().ForEachLoc(func(l state.Loc) {
+		if cr := l.GetCurrentRoute().GetActual(ctx); cr != nil {
+			if b, ok := cr.TryGetBehavior(src); ok {
+				if b.GetStateBehavior() == model.RouteStateBehaviorEnter {
+					dst.HasEnterBehavior = true
+				} else if b.GetStateBehavior() == model.RouteStateBehaviorReached {
+					dst.HasReachedBehavior = true
+				}
+			}
+		}
+	})
 	return nil
 }
