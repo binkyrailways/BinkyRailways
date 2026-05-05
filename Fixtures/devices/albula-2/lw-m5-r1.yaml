@@ -461,8 +461,6 @@ binary_sensor:
             - switch.turn_on: led_red
             - delay: 0.2s
             - switch.turn_off: led_red
-      filters:
-        - delayed_on_off: 25ms
     - platform: gpio
       id: iotiny1_pin2
       name: iotiny1_pin2
@@ -478,8 +476,6 @@ binary_sensor:
             - switch.turn_on: led_red
             - delay: 0.2s
             - switch.turn_off: led_red
-      filters:
-        - delayed_on_off: 25ms
     - platform: gpio
       id: iotiny1_pin3
       name: iotiny1_pin3
@@ -563,8 +559,6 @@ binary_sensor:
             - switch.turn_on: led_red
             - delay: 0.2s
             - switch.turn_off: led_red
-      filters:
-        - delayed_on_off: 25ms
     - platform: gpio
       id: iotiny1_pin8
       name: iotiny1_pin8
@@ -580,8 +574,6 @@ binary_sensor:
             - switch.turn_on: led_red
             - delay: 0.2s
             - switch.turn_off: led_red
-      filters:
-        - delayed_on_off: 25ms
     - platform: gpio
       id: iotiny4_pin1
       name: iotiny4_pin1
@@ -597,8 +589,6 @@ binary_sensor:
             - switch.turn_on: led_red
             - delay: 0.2s
             - switch.turn_off: led_red
-      filters:
-        - delayed_on_off: 25ms
     - platform: gpio
       id: iotiny4_pin2
       name: iotiny4_pin2
@@ -614,8 +604,6 @@ binary_sensor:
             - switch.turn_on: led_red
             - delay: 0.2s
             - switch.turn_off: led_red
-      filters:
-        - delayed_on_off: 25ms
     - platform: gpio
       id: iotiny4_pin3
       name: iotiny4_pin3
@@ -631,8 +619,6 @@ binary_sensor:
             - switch.turn_on: led_red
             - delay: 0.2s
             - switch.turn_off: led_red
-      filters:
-        - delayed_on_off: 25ms
     - platform: gpio
       id: iotiny4_pin4
       name: iotiny4_pin4
@@ -648,8 +634,6 @@ binary_sensor:
             - switch.turn_on: led_red
             - delay: 0.2s
             - switch.turn_off: led_red
-      filters:
-        - delayed_on_off: 25ms
     - platform: gpio
       id: iotiny4_pin5
       name: iotiny4_pin5
