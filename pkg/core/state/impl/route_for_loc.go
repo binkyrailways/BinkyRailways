@@ -47,7 +47,7 @@ func newRouteForLoc(ctx context.Context, loc state.Loc, route Route) RouteForLoc
 			if first != nil {
 				return
 			}
-			if b.AppliesTo(loc) {
+			if b.AppliesTo(ctx, loc) {
 				first = b
 			}
 		})

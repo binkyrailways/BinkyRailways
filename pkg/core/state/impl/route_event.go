@@ -19,6 +19,7 @@ package impl
 
 import (
 	"context"
+	"errors"
 
 	"github.com/binkyrailways/BinkyRailways/pkg/core/model"
 	"github.com/binkyrailways/BinkyRailways/pkg/core/state"
@@ -42,10 +43,16 @@ func newRouteEvent(ctx context.Context, entity model.RouteEvent, railway Railway
 	if err != nil {
 		return nil, err
 	}
+	var errs error
 	entity.GetBehaviors().ForEach(func(b model.RouteEventBehavior) {
-		rb.behaviors = append(rb.behaviors, newRouteEventBehavior(b, railway))
+		behavior, err := newRouteEventBehavior(b, railway)
+		if err != nil {
+			errs = errors.Join(errs, err)
+		} else {
+			rb.behaviors = append(rb.behaviors, behavior)
+		}
 	})
-	return rb, nil
+	return rb, errs
 }
 
 // Gets the source block.

@@ -216,7 +216,7 @@ func (r *route) IsEnteringDestinationSensor(ctx context.Context, sensor state.Se
 		found := false
 		evt.ForEachBehavior(func(b state.RouteEventBehavior) {
 			if !found && b.GetStateBehavior() == model.RouteStateBehaviorEnter {
-				if b.AppliesTo(loc) {
+				if b.AppliesTo(ctx, loc) {
 					found = true
 				}
 			}
@@ -237,7 +237,7 @@ func (r *route) IsReachedDestinationSensor(ctx context.Context, sensor state.Sen
 		found := false
 		evt.ForEachBehavior(func(b state.RouteEventBehavior) {
 			if !found && b.GetStateBehavior() == model.RouteStateBehaviorReached {
-				if b.AppliesTo(loc) {
+				if b.AppliesTo(ctx, loc) {
 					found = true
 				}
 			}
