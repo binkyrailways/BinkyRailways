@@ -19,6 +19,7 @@ package esphome
 
 import (
 	"fmt"
+	"strconv"
 
 	api "github.com/binkynet/BinkyNet/apis/v1"
 	"github.com/binkyrailways/BinkyRailways/pkg/core/model"
@@ -91,6 +92,24 @@ func (fs *DeviceFileSet) createBinarySensor(
 				DelayedOnOff: "25ms",
 			},
 		}
+	} else {
+		// Get inverted config
+		invertStr, _ := conn.GetConfiguration().Get(string(api.ConfigKeyInvert))
+		invert, _ := strconv.ParseBool(invertStr)
+		if invert {
+			sensor.Filters = []*BinarySensorFilters{
+				{
+					DelayedOn: "1s", // Keep sensor on for a while
+				},
+			}
+		} else {
+			sensor.Filters = []*BinarySensorFilters{
+				{
+					DelayedOff: "1s", // Keep sensor on for a while
+				},
+			}
+		}
+
 	}
 	platform.ConfigureBinarySensor(&sensor)
 
