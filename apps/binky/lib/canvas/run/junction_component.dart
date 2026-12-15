@@ -17,7 +17,7 @@
 
 import 'package:binky/models/_state_model.dart';
 import 'package:flame/components.dart';
-import 'package:flame/input.dart';
+import 'package:flame/events.dart';
 import 'package:flutter/material.dart';
 
 import '../junction_component.dart' as common;
@@ -25,25 +25,34 @@ import '../view_settings.dart';
 import '../../api.dart' as api;
 import '../../models.dart';
 
-class JunctionComponent extends common.JunctionComponent with Tappable {
+class JunctionComponent extends common.JunctionComponent with TapCallbacks {
   Holder<api.JunctionState> state;
   final StateModel stateModel;
 
-  JunctionComponent(ViewSettings viewSettings,
-      {required this.state, required this.stateModel})
-      : super(viewSettings, model: state.last.model);
+  JunctionComponent(
+    ViewSettings viewSettings, {
+    required this.state,
+    required this.stateModel,
+  }) : super(viewSettings, model: state.last.model);
 
   @override
-  bool onTapUp(TapUpInfo event) {
+  void onTapDown(TapDownEvent event) {
+    if (!onVisibleLayer()) {
+      event.continuePropagation = true;
+    }
+  }
+
+  @override
+  void onTapUp(TapUpEvent event) {
     if (onVisibleLayer()) {
       final sw = state.last;
       if (sw.hasSwitch_2()) {
         stateModel.setSwitchDirection(
-            model.id, sw.switch_2.directionRequested.invert());
+          model.id,
+          sw.switch_2.directionRequested.invert(),
+        );
       }
-      return false;
     }
-    return true;
   }
 
   @override

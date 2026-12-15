@@ -19,7 +19,7 @@ import 'package:binky/canvas/view_settings.dart';
 import 'package:binky/run/run_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:wakelock/wakelock.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../components.dart';
 import '../models.dart';
@@ -46,14 +46,14 @@ class _RunPageState extends State<RunPage> {
   @override
   void initState() {
     //print("Activate wakelock");
-    Wakelock.enable();
+    WakelockPlus.enable();
     super.initState();
   }
 
   @override
   void deactivate() {
     //print("Deactivate wakelock");
-    Wakelock.disable();
+    WakelockPlus.disable();
     super.deactivate();
   }
 

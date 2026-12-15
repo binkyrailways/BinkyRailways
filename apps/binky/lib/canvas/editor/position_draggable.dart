@@ -16,42 +16,48 @@
 //
 
 import 'package:flame/components.dart';
-import 'package:flame/input.dart';
+import 'package:flame/events.dart';
 import 'package:flutter/widgets.dart';
 import '../../api.dart' as mapi;
 
-mixin PositionDraggable<T> on PositionComponent {
+mixin PositionDraggable<T> on PositionComponent, DragCallbacks {
   Vector2? dragDeltaPosition;
 
-  bool onDragStart(int pointerId, DragStartInfo info) {
-    dragDeltaPosition = info.eventPosition.game - position;
-    return false;
+  Vector2 _gamePosition(Vector2 canvasPosition) =>
+      findGame()!.camera.globalToLocal(canvasPosition);
+
+  @override
+  void onDragStart(DragStartEvent event) {
+    super.onDragStart(event);
+    dragDeltaPosition = _gamePosition(event.canvasPosition) - position;
   }
 
-  bool onDragUpdate(int pointerId, DragUpdateInfo info) {
+  @override
+  void onDragUpdate(DragUpdateEvent event) {
     final dragDeltaPosition = this.dragDeltaPosition;
-    if (dragDeltaPosition == null) {
-      return false;
+    if (dragDeltaPosition != null) {
+      position.setFrom(
+        _gamePosition(event.canvasEndPosition) - dragDeltaPosition,
+      );
     }
-
-    position.setFrom(info.eventPosition.game - dragDeltaPosition);
-    return false;
   }
 
-  bool onDragEnd(int pointerId, DragEndInfo info) {
+  @override
+  void onDragEnd(DragEndEvent event) {
     if (dragDeltaPosition != null) {
-      savePosition((update) { 
+      savePosition((update) {
         update.x = (position.x - width / 2).round();
-        update.y =  (position.y - height / 2).round();
+        update.y = (position.y - height / 2).round();
       });
     }
     dragDeltaPosition = null;
-    return false;
+    super.onDragEnd(event);
   }
 
-  bool onDragCancel(int pointerId) {
+  @override
+  void onDragCancel(DragCancelEvent event) {
     dragDeltaPosition = null;
-    return false;
+    super.onDragEnd(event.toDragEnd());
   }
 
   @protected

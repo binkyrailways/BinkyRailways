@@ -99,7 +99,7 @@ class AutomaticPane extends StatelessWidget {
     );
   }
 
-  String _getAutomaticText(final RailwayState? rwState) {
+  String _getAutomaticText(RailwayState? rwState) {
     if (rwState == null) {
       return "Loading ...";
     }

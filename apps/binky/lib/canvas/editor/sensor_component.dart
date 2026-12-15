@@ -18,7 +18,7 @@
 import 'package:binky/colors.dart';
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart' hide Draggable;
-import 'package:flame/input.dart';
+import 'package:flame/events.dart';
 import 'package:protobuf/protobuf.dart';
 
 import '../sensor_component.dart' as common;
@@ -30,17 +30,18 @@ import './position_draggable.dart';
 import './module_game.dart';
 
 class SensorComponent extends common.SensorComponent
-    with Tappable, Draggable, PositionDraggable<mapi.Sensor> {
+    with TapCallbacks, DragCallbacks, PositionDraggable<mapi.Sensor> {
   final EditorContext editorCtx;
   final ModelModel modelModel;
   final ModuleGame game;
 
-  SensorComponent(ViewSettings viewSettings,
-      {required this.editorCtx,
-      required mapi.Sensor model,
-      required this.modelModel,
-      required this.game})
-      : super(viewSettings, model: model);
+  SensorComponent(
+    ViewSettings viewSettings, {
+    required this.editorCtx,
+    required mapi.Sensor model,
+    required this.modelModel,
+    required this.game,
+  }) : super(viewSettings, model: model);
 
   @override
   Future<void> savePosition(void Function(mapi.Position) editor) async {
@@ -52,27 +53,29 @@ class SensorComponent extends common.SensorComponent
   }
 
   @override
-  bool onTapUp(TapUpInfo event) {
+  void onTapDown(TapDownEvent event) {
+    if (!onVisibleLayer()) {
+      event.continuePropagation = true;
+    } else if (game.shiftPressed()) {
+      final info = _getSelectedRouteInfo();
+      event.continuePropagation = info.route == null || info.event != null;
+    }
+  }
+
+  @override
+  void onTapUp(TapUpEvent event) {
     if (onVisibleLayer()) {
       if (game.shiftPressed()) {
         final info = _getSelectedRouteInfo();
         final route = info.route;
-        if (route == null) {
-          return true;
+        if (route == null || info.event != null) {
+          return;
         }
-        if (info.event != null) {
-          // Already an event
-          return true;
-        }
-        // Add sensor to given route
         modelModel.addRouteEvent(route.id, model.id);
-        return false;
       } else {
         editorCtx.select(EntitySelector.sensor(model));
       }
-      return false;
     }
-    return true;
   }
 
   _isSelected() => editorCtx.selector.idOf(EntityType.sensor) == model.id;
@@ -111,12 +114,14 @@ class SensorComponent extends common.SensorComponent
       }
       return super.backgroundColor();
     }
-    if (event.behaviors
-        .any((x) => x.stateBehavior == mapi.RouteStateBehavior.RSB_REACHED)) {
+    if (event.behaviors.any(
+      (x) => x.stateBehavior == mapi.RouteStateBehavior.RSB_REACHED,
+    )) {
       return BinkyColors.reachedSensorOfSelectedRouteBg;
     }
-    if (event.behaviors
-        .any((x) => x.stateBehavior == mapi.RouteStateBehavior.RSB_ENTER)) {
+    if (event.behaviors.any(
+      (x) => x.stateBehavior == mapi.RouteStateBehavior.RSB_ENTER,
+    )) {
       return BinkyColors.enterSensorOfSelectedRouteBg;
     }
     return BinkyColors.partOfSelectedRouteBg;

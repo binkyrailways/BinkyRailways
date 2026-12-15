@@ -99,7 +99,7 @@ class PowerPane extends StatelessWidget {
     );
   }
 
-  String _getPowerText(final RailwayState? rwState) {
+  String _getPowerText(RailwayState? rwState) {
     if (rwState == null) {
       return "Loading ...";
     }
