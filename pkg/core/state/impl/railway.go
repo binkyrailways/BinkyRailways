@@ -705,7 +705,9 @@ func (r *railway) InitializeOutputs(ctx context.Context) {
 	delay := time.Second * 5
 	r.ForEachJunction(func(j state.Junction) {
 		if sw, ok := j.(state.Switch); ok {
-			wg.Go(func() {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
 				direction := sw.GetDirection()
 				old := direction.GetRequested(ctx)
 				newDir := model.SwitchDirectionStraight
@@ -719,13 +721,15 @@ func (r *railway) InitializeOutputs(ctx context.Context) {
 				case <-ctx.Done():
 					// Context cancelled
 				}
-			})
+			}()
 		}
 	})
 	r.ForEachOutput(func(o state.Output) {
 		if bo, ok := o.(state.BinaryOutput); ok {
 			if bo.GetBinaryOutputType() == model.BinaryOutputTypeTrackInverter {
-				wg.Go(func() {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
 					active := bo.GetActive()
 					old := active.GetRequested(ctx)
 					active.SetRequested(ctx, !old)
@@ -735,7 +739,7 @@ func (r *railway) InitializeOutputs(ctx context.Context) {
 					case <-ctx.Done():
 						// Context cancelled
 					}
-				})
+				}()
 			}
 		}
 	})

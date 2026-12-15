@@ -19,9 +19,9 @@ package model
 
 import "math"
 
-/// <summary>
-/// Pattern used for disabled colors
-/// </summary>
+// / <summary>
+// / Pattern used for disabled colors
+// / </summary>
 const (
 	BlockSignalPatternDisabled = math.MaxInt32
 )
