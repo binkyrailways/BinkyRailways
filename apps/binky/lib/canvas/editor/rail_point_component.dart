@@ -16,7 +16,7 @@
 //
 
 import 'package:flame/components.dart';
-import 'package:flame/input.dart';
+import 'package:flame/events.dart';
 import 'package:flutter/material.dart' hide Draggable;
 import 'package:protobuf/protobuf.dart';
 
@@ -29,17 +29,18 @@ import './position_draggable.dart';
 import './module_game.dart';
 
 class RailPointComponent extends common.RailPointComponent
-    with Tappable, Draggable, PositionDraggable<mapi.RailPoint> {
+    with TapCallbacks, DragCallbacks, PositionDraggable<mapi.RailPoint> {
   final EditorContext editorCtx;
   final ModelModel modelModel;
   final ModuleGame game;
 
-  RailPointComponent(ViewSettings viewSettings,
-      {required this.editorCtx,
-      required mapi.RailPoint model,
-      required this.modelModel,
-      required this.game})
-      : super(viewSettings, model: model) {}
+  RailPointComponent(
+    ViewSettings viewSettings, {
+    required this.editorCtx,
+    required mapi.RailPoint model,
+    required this.modelModel,
+    required this.game,
+  }) : super(viewSettings, model: model) {}
 
   @override
   Future<void> savePosition(void Function(mapi.Position) editor) async {
@@ -51,7 +52,14 @@ class RailPointComponent extends common.RailPointComponent
   }
 
   @override
-  bool onTapUp(TapUpInfo event) {
+  void onTapDown(TapDownEvent event) {
+    if (!onVisibleLayer()) {
+      event.continuePropagation = true;
+    }
+  }
+
+  @override
+  void onTapUp(TapUpEvent event) {
     if (onVisibleLayer()) {
       if (game.shiftPressed()) {
         final routeId = editorCtx.selector.idOf(EntityType.route);
@@ -59,13 +67,11 @@ class RailPointComponent extends common.RailPointComponent
           modelModel.addRouteRailPoint(routeId, model.id).then((_) {
             game.reload();
           });
-          return false;
+          return;
         }
       }
       editorCtx.select(EntitySelector.railPoint(model));
-      return false;
     }
-    return true;
   }
 
   @override

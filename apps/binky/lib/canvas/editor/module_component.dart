@@ -16,7 +16,7 @@
 //
 
 import 'package:flame/components.dart';
-import 'package:flame/input.dart';
+import 'package:flame/events.dart';
 import '../module_component.dart' as common;
 import '../view_settings.dart';
 import '../../api.dart' as mapi;
@@ -31,18 +31,20 @@ import './signal_component.dart';
 import './rail_point_component.dart';
 import './module_game.dart';
 
-class ModuleComponent extends common.ModuleComponent with Tappable {
+class ModuleComponent extends common.ModuleComponent with TapCallbacks {
   final ModuleGame game;
-  ModuleComponent(ViewSettings viewSettings,
-      {required mapi.Module model, required this.game})
-      : super(viewSettings, model: model);
+  ModuleComponent(
+    ViewSettings viewSettings, {
+    required mapi.Module model,
+    required this.game,
+  }) : super(viewSettings, model: model);
 
   @override
-  bool onTapUp(TapUpInfo event) {
+  void onTapUp(TapUpEvent event) {
     if (game.shiftPressed()) {
       final selector = game.editorCtx.selector;
       if (selector.entityType == EntityType.railpoints) {
-        final localPos = event.eventPosition.game;
+        final localPos = game.camera.globalToLocal(event.canvasPosition);
         game.modelModel.addRailPoint(game.moduleId).then((rp) async {
           var update = rp.clone();
           update.position.x = localPos.x.toInt();
@@ -50,14 +52,14 @@ class ModuleComponent extends common.ModuleComponent with Tappable {
           await game.modelModel.updateRailPoint(update);
           await game.reload();
         });
-        return false;
       }
     }
-    return super.onTapUp(event);
   }
 
   Future<void> loadChildren(
-      EditorContext editorCtx, ModelModel modelModel) async {
+    EditorContext editorCtx,
+    ModelModel modelModel,
+  ) async {
     // Load background image (if any)
     await loadBackgroundImage(modelModel);
 
@@ -71,7 +73,9 @@ class ModuleComponent extends common.ModuleComponent with Tappable {
     // Load routes
     for (var routeRef in model.routes) {
       final route = await modelModel.getRoute(routeRef.id);
-      add(RouteComponent(viewSettings,
+      add(
+        RouteComponent(
+          viewSettings,
           editorCtx: editorCtx,
           module: model,
           blocks: blocks,
@@ -81,15 +85,23 @@ class ModuleComponent extends common.ModuleComponent with Tappable {
           railPoints: railPoints,
           modelModel: modelModel,
           game: game,
-          route: route));
+          route: route,
+        ),
+      );
     }
 
     // Load blocks
     for (var blockRef in model.blocks) {
       final block = await modelModel.getBlock(blockRef.id);
       blocks.add(block);
-      add(BlockComponent(viewSettings,
-          editorCtx: editorCtx, model: block, modelModel: modelModel));
+      add(
+        BlockComponent(
+          viewSettings,
+          editorCtx: editorCtx,
+          model: block,
+          modelModel: modelModel,
+        ),
+      );
     }
     // Load edges
     for (var edgeRef in model.edges) {
@@ -100,44 +112,68 @@ class ModuleComponent extends common.ModuleComponent with Tappable {
     for (var junctionRef in model.junctions) {
       final junction = await modelModel.getJunction(junctionRef.id);
       junctions.add(junction);
-      add(JunctionComponent(viewSettings,
-          editorCtx: editorCtx, model: junction, modelModel: modelModel));
+      add(
+        JunctionComponent(
+          viewSettings,
+          editorCtx: editorCtx,
+          model: junction,
+          modelModel: modelModel,
+        ),
+      );
     }
     // Load outputs
     for (var outputRef in model.outputs) {
       final output = await modelModel.getOutput(outputRef.id);
-      add(OutputComponent(viewSettings,
-          editorCtx: editorCtx, model: output, modelModel: modelModel));
+      add(
+        OutputComponent(
+          viewSettings,
+          editorCtx: editorCtx,
+          model: output,
+          modelModel: modelModel,
+        ),
+      );
     }
     // Load sensors
     for (var sensorRef in model.sensors) {
       final sensor = await modelModel.getSensor(sensorRef.id);
       sensors.add(sensor);
-      add(SensorComponent(viewSettings,
+      add(
+        SensorComponent(
+          viewSettings,
           editorCtx: editorCtx,
           model: sensor,
           modelModel: modelModel,
-          game: game));
+          game: game,
+        ),
+      );
     }
     // Load signals
     for (var signalRef in model.signals) {
       final signal = await modelModel.getSignal(signalRef.id);
       signals.add(signal);
-      add(SignalComponent(viewSettings,
+      add(
+        SignalComponent(
+          viewSettings,
           editorCtx: editorCtx,
           model: signal,
           modelModel: modelModel,
-          game: game));
+          game: game,
+        ),
+      );
     }
     // Load rail points
     for (var railPointRef in model.railPoints) {
       final railPoint = await modelModel.getRailPoint(railPointRef.id);
       railPoints.add(railPoint);
-      add(RailPointComponent(viewSettings,
+      add(
+        RailPointComponent(
+          viewSettings,
           editorCtx: editorCtx,
           model: railPoint,
           modelModel: modelModel,
-          game: game));
+          game: game,
+        ),
+      );
     }
   }
 }

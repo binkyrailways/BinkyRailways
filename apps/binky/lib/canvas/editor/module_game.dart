@@ -15,7 +15,10 @@
 // Author Ewout Prangsma
 //
 
+import 'dart:ui' as ui;
+
 import 'package:binky/canvas/layers_overlay.dart';
+import 'package:flame/camera.dart';
 import 'package:flame/extensions.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
@@ -34,14 +37,16 @@ class ModuleGame extends BaseGame {
   final ViewSettings viewSettings;
 
   Vector2? _overlayPosition;
+  Vector2? _moduleSize;
 
   static const layersOverlay = "layers";
 
-  ModuleGame(
-      {required this.editorCtx,
-      required this.modelModel,
-      required this.moduleId,
-      required this.viewSettings});
+  ModuleGame({
+    required this.editorCtx,
+    required this.modelModel,
+    required this.moduleId,
+    required this.viewSettings,
+  });
 
   @override
   Color backgroundColor() => Colors.white;
@@ -50,7 +55,7 @@ class ModuleGame extends BaseGame {
 
   // Reload the game components
   Future<void> reload() async {
-    removeAll(children);
+    world.removeAll(world.children);
     await onLoad();
   }
 
@@ -59,12 +64,24 @@ class ModuleGame extends BaseGame {
     await super.onLoad();
 
     final module = await modelModel.getModule(moduleId);
-    final size = Vector2(module.width.toDouble(), module.height.toDouble());
     final modComp = ModuleComponent(viewSettings, model: module, game: this);
     await modComp.loadChildren(editorCtx, modelModel);
-    add(modComp);
+    world.add(modComp);
 
-    camera.viewport = FixedResolutionViewport(size, noClip: true);
+    _moduleSize = modComp.size.clone();
+    camera.viewport = _UnclippedFixedResolutionViewport(
+      resolution: _moduleSize!,
+    );
+    camera.viewfinder.position = _moduleSize! / 2;
+  }
+
+  @override
+  void resetCamera() {
+    super.resetCamera();
+    final size = _moduleSize;
+    if (size != null) {
+      camera.viewfinder.position = size / 2;
+    }
   }
 
   void showLayers(Vector2 position) {
@@ -76,9 +93,7 @@ class ModuleGame extends BaseGame {
     return Stack(
       children: [
         GestureDetector(
-          child: Container(
-            color: Colors.grey.withAlpha(128),
-          ),
+          child: Container(color: Colors.grey.withAlpha(128)),
           onTap: () {
             game.overlays.remove(layersOverlay);
           },
@@ -107,4 +122,12 @@ class ModuleGame extends BaseGame {
       ],
     );
   }
+}
+
+class _UnclippedFixedResolutionViewport extends FixedResolutionViewport {
+  _UnclippedFixedResolutionViewport({required super.resolution});
+
+  // Preserve the previous noClip setting for world content beyond the viewport.
+  @override
+  void clip(ui.Canvas canvas) {}
 }

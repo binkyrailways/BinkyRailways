@@ -17,11 +17,12 @@
 
 import 'package:binky/canvas/view_settings.dart';
 import 'package:flame/components.dart';
+import 'package:flame/events.dart';
 import 'dart:math';
 
 import '../api.dart' as mapi;
 
-class EntityComponent extends PositionComponent with Hoverable {
+class EntityComponent extends PositionComponent with HoverCallbacks {
   final ViewSettings viewSettings;
   String _layer = "";
 

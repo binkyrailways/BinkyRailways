@@ -17,7 +17,7 @@
 
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart' hide Draggable;
-import 'package:flame/input.dart';
+import 'package:flame/events.dart';
 import 'package:protobuf/protobuf.dart';
 
 import '../output_component.dart' as common;
@@ -28,15 +28,16 @@ import '../../editor/editor_context.dart';
 import './position_draggable.dart';
 
 class OutputComponent extends common.OutputComponent
-    with Tappable, Draggable, PositionDraggable<mapi.Output> {
+    with TapCallbacks, DragCallbacks, PositionDraggable<mapi.Output> {
   final EditorContext editorCtx;
   final ModelModel modelModel;
 
-  OutputComponent(ViewSettings viewSettings,
-      {required this.editorCtx,
-      required mapi.Output model,
-      required this.modelModel})
-      : super(viewSettings, model: model);
+  OutputComponent(
+    ViewSettings viewSettings, {
+    required this.editorCtx,
+    required mapi.Output model,
+    required this.modelModel,
+  }) : super(viewSettings, model: model);
 
   @override
   Future<void> savePosition(void Function(mapi.Position) editor) async {
@@ -48,12 +49,17 @@ class OutputComponent extends common.OutputComponent
   }
 
   @override
-  bool onTapUp(TapUpInfo event) {
+  void onTapDown(TapDownEvent event) {
+    if (!onVisibleLayer()) {
+      event.continuePropagation = true;
+    }
+  }
+
+  @override
+  void onTapUp(TapUpEvent event) {
     if (onVisibleLayer()) {
       editorCtx.select(EntitySelector.output(model));
-      return false;
     }
-    return true;
   }
 
   _isSelected() => editorCtx.selector.idOf(EntityType.output) == model.id;

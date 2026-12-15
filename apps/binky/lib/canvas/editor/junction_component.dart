@@ -17,7 +17,7 @@
 
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart' hide Draggable;
-import 'package:flame/input.dart';
+import 'package:flame/events.dart';
 import 'package:protobuf/protobuf.dart';
 
 import '../junction_component.dart' as common;
@@ -28,15 +28,16 @@ import '../../editor/editor_context.dart';
 import './position_draggable.dart';
 
 class JunctionComponent extends common.JunctionComponent
-    with Tappable, Draggable, PositionDraggable<mapi.Junction> {
+    with TapCallbacks, DragCallbacks, PositionDraggable<mapi.Junction> {
   final EditorContext editorCtx;
   final ModelModel modelModel;
 
-  JunctionComponent(ViewSettings viewSettings,
-      {required this.editorCtx,
-      required mapi.Junction model,
-      required this.modelModel})
-      : super(viewSettings, model: model);
+  JunctionComponent(
+    ViewSettings viewSettings, {
+    required this.editorCtx,
+    required mapi.Junction model,
+    required this.modelModel,
+  }) : super(viewSettings, model: model);
 
   @override
   Future<void> savePosition(void Function(mapi.Position) editor) async {
@@ -48,12 +49,17 @@ class JunctionComponent extends common.JunctionComponent
   }
 
   @override
-  bool onTapUp(TapUpInfo event) {
+  void onTapDown(TapDownEvent event) {
+    if (!onVisibleLayer()) {
+      event.continuePropagation = true;
+    }
+  }
+
+  @override
+  void onTapUp(TapUpEvent event) {
     if (onVisibleLayer()) {
       editorCtx.select(EntitySelector.junction(model));
-      return false;
     }
-    return true;
   }
 
   _isSelected() => editorCtx.selector.idOf(EntityType.junction) == model.id;
@@ -67,8 +73,9 @@ class JunctionComponent extends common.JunctionComponent
     if (route == null) {
       return _RouteInfo(null, null);
     }
-    final junctions = (route.crossingJunctions
-        .where((x) => x.junction.id == model.id)).toList();
+    final junctions = (route.crossingJunctions.where(
+      (x) => x.junction.id == model.id,
+    )).toList();
     if (junctions.isEmpty) {
       return _RouteInfo(null, null);
     }

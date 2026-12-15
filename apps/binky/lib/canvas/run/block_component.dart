@@ -17,7 +17,7 @@
 
 import 'package:binky/api/generated/br_model_types.pb.dart';
 import 'package:binky/api/generated/br_state_types.pb.dart';
-import 'package:flame/input.dart';
+import 'package:flame/events.dart';
 import 'package:flutter/material.dart';
 
 import '../block_component.dart' as common;
@@ -30,25 +30,33 @@ class BlockComponent extends common.BlockComponent {
   final Holder<sapi.BlockState> state;
   final RailwayGame game;
 
-  BlockComponent(ViewSettings viewSettings,
-      {required this.state, required this.game})
-      : super(viewSettings, model: state.last.model);
+  BlockComponent(
+    ViewSettings viewSettings, {
+    required this.state,
+    required this.game,
+  }) : super(viewSettings, model: state.last.model);
 
   @override
-  bool onTapUp(TapUpInfo info) {
-    if (onVisibleLayer()) {
-      game.showBlock(info.eventPosition.widget, state.last);
-      return false;
+  void onTapDown(TapDownEvent event) {
+    if (!onVisibleLayer()) {
+      event.continuePropagation = true;
     }
-    return true;
+  }
+
+  @override
+  void onTapUp(TapUpEvent event) {
+    if (onVisibleLayer()) {
+      game.showBlock(event.canvasPosition, state.last);
+    }
   }
 
   @override
   String description() {
     final bs = state.last;
     final locId = bs.hasLockedBy() ? bs.lockedBy.id : "";
-    final loc =
-        (locId.isNotEmpty) ? game.stateModel.getCachedLocState(locId) : null;
+    final loc = (locId.isNotEmpty)
+        ? game.stateModel.getCachedLocState(locId)
+        : null;
     final suffix = (loc != null) ? " [${loc.last.model.description}]" : "";
     if (bs.closedActual) {
       return "${bs.model.description}$suffix: Closed";

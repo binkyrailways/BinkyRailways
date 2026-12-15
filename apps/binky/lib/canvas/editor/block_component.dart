@@ -20,7 +20,7 @@ import 'package:binky/canvas/block_component.dart';
 import 'package:binky/colors.dart';
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart' hide Draggable;
-import 'package:flame/input.dart';
+import 'package:flame/events.dart';
 import 'package:protobuf/protobuf.dart';
 
 import '../block_component.dart' as common;
@@ -32,15 +32,16 @@ import '../../editor/editor_context.dart';
 import './position_draggable.dart';
 
 class BlockComponent extends common.BlockComponent
-    with Draggable, PositionDraggable<mapi.Block> {
+    with DragCallbacks, PositionDraggable<mapi.Block> {
   final EditorContext editorCtx;
   final ModelModel modelModel;
 
-  BlockComponent(ViewSettings viewSettings,
-      {required this.editorCtx,
-      required mapi.Block model,
-      required this.modelModel})
-      : super(viewSettings, model: model);
+  BlockComponent(
+    ViewSettings viewSettings, {
+    required this.editorCtx,
+    required mapi.Block model,
+    required this.modelModel,
+  }) : super(viewSettings, model: model);
 
   @override
   Future<void> savePosition(void Function(mapi.Position) editor) async {
@@ -52,7 +53,14 @@ class BlockComponent extends common.BlockComponent
   }
 
   @override
-  bool onTapUp(TapUpInfo event) {
+  void onTapDown(TapDownEvent event) {
+    if (!onVisibleLayer()) {
+      event.continuePropagation = true;
+    }
+  }
+
+  @override
+  void onTapUp(TapUpEvent event) {
     if (onVisibleLayer()) {
       if (HardwareKeyboard.instance.isShiftPressed &&
           editorCtx.selector.entityType == EntityType.routes) {
@@ -60,9 +68,7 @@ class BlockComponent extends common.BlockComponent
       } else {
         editorCtx.select(EntitySelector.block(model));
       }
-      return false;
     }
-    return true;
   }
 
   _isSelected() => editorCtx.selector.idOf(EntityType.block) == model.id;
@@ -119,8 +125,8 @@ class BlockComponent extends common.BlockComponent
     final prefix = _isSourceOfSelectedRoute().blockOfRoute
         ? "From "
         : _isDestinationOfSelectedRoute().blockOfRoute
-            ? "To "
-            : "";
+        ? "To "
+        : "";
     return prefix + super.description();
   }
 }

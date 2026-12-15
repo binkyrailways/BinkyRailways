@@ -17,23 +17,32 @@
 
 import 'package:binky/models/_state_model.dart';
 import 'package:flame/components.dart';
-import 'package:flame/input.dart';
+import 'package:flame/events.dart';
 
 import '../signal_component.dart' as common;
 import '../view_settings.dart';
 import '../../api.dart' as api;
 import '../../models.dart';
 
-class SignalComponent extends common.SignalComponent with Tappable {
+class SignalComponent extends common.SignalComponent with TapCallbacks {
   Holder<api.SignalState> state;
   final StateModel stateModel;
 
-  SignalComponent(ViewSettings viewSettings,
-      {required this.state, required this.stateModel})
-      : super(viewSettings, model: state.last.model);
+  SignalComponent(
+    ViewSettings viewSettings, {
+    required this.state,
+    required this.stateModel,
+  }) : super(viewSettings, model: state.last.model);
 
   @override
-  bool onTapUp(TapUpInfo event) {
+  void onTapDown(TapDownEvent event) {
+    if (!onVisibleLayer()) {
+      event.continuePropagation = true;
+    }
+  }
+
+  @override
+  void onTapUp(TapUpEvent event) {
     if (onVisibleLayer()) {
       final rw = stateModel.getCachedRailwayState();
       final isVirtualModeEnabled = rw?.isVirtualModeEnabled ?? false;
@@ -41,8 +50,6 @@ class SignalComponent extends common.SignalComponent with Tappable {
         final sState = state.last;
         stateModel.clickVirtualSensor(sState.model.id);
       }
-      return false;
     }
-    return true;
   }
 }

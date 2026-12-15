@@ -26,7 +26,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:app_links/app_links.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:universal_html/html.dart' as html;
+import 'page_reloader.dart';
 import 'package:validator_regex/validator_regex.dart';
 
 import '../api.dart';
@@ -89,7 +89,7 @@ class _AppPageState extends State<AppPage> {
     _appLinks = AppLinks();
 
     // Check initial link if app was in cold state (terminated)
-    final appLink = await _appLinks.getInitialAppLink();
+    final appLink = await _appLinks.getInitialLink();
     if (appLink != null) {
       print('getInitialAppLink: $appLink');
       openAppLink(appLink);
@@ -150,7 +150,7 @@ class _AppPageState extends State<AppPage> {
         } else {
           // Frontend version changed, reload window
           stateModel.reset();
-          html.window.location.reload();
+          reloadPage();
           return;
         }
       }

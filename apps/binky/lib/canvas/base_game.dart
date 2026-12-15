@@ -16,73 +16,42 @@
 //
 
 import 'package:flame/components.dart';
+import 'package:flame/events.dart';
 import 'package:flame/game.dart';
-import 'package:flame/input.dart';
 
-class BaseGame extends FlameGame
-    with
-        HasDraggables,
-        HasHoverables,
-        HasTappables,
-        MultiTouchDragDetector,
-        ScrollDetector {
+class BaseGame extends FlameGame with DragCallbacks, ScrollCallbacks {
   void clampZoom() {
-    camera.zoom = camera.zoom.clamp(1, 3.0);
+    camera.viewfinder.zoom = camera.viewfinder.zoom.clamp(1, 3.0).toDouble();
   }
 
   static const zoomPerScrollUnit = 0.02;
 
   @override
-  void onScroll(PointerScrollInfo info) {
-    camera.zoom += -info.scrollDelta.global.y.sign * zoomPerScrollUnit;
-    camera.position.x += 5;
+  void onScroll(ScrollEvent event) {
+    camera.viewfinder.zoom += -event.scrollDelta.y.sign * zoomPerScrollUnit;
+    camera.viewfinder.position = camera.viewfinder.position + Vector2(5, 0);
     clampZoom();
   }
 
-  late bool _draggingCamera = false;
-
   @override
-  // ignore: must_call_super
-  void onDragStart(int pointerId, DragStartInfo info) {
-    final shouldContinue = propagateToChildren<Draggable>(
-        (c) => c.handleDragStart(pointerId, info));
-    _draggingCamera = shouldContinue;
+  void onDragStart(DragStartEvent event) {
+    super.onDragStart(event);
   }
 
   @override
-  // ignore: must_call_super
-  void onDragUpdate(int pointerId, DragUpdateInfo info) {
-    if (_draggingCamera) {
-      camera.translateBy(-info.delta.viewport);
-      camera.snap();
-    } else {
-      propagateToChildren<Draggable>(
-        (c) => c.handleDragUpdated(pointerId, info),
-      );
-    }
+  void onDragUpdate(DragUpdateEvent event) {
+    final start = camera.globalToLocal(event.canvasStartPosition);
+    final end = camera.globalToLocal(event.canvasEndPosition);
+    camera.viewfinder.position = camera.viewfinder.position - (end - start);
   }
 
   @override
-  // ignore: must_call_super
-  void onDragEnd(int pointerId, DragEndInfo info) {
-    if (!_draggingCamera) {
-      propagateToChildren<Draggable>(
-        (c) => c.handleDragEnded(pointerId, info),
-      );
-    }
-  }
-
-  @override
-  // ignore: must_call_super
-  void onDragCancel(int pointerId) {
-    if (!_draggingCamera) {
-      propagateToChildren<Draggable>((c) => c.handleDragCanceled(pointerId));
-    }
-    _draggingCamera = false;
+  void onDragEnd(DragEndEvent event) {
+    super.onDragEnd(event);
   }
 
   void resetCamera() {
-    camera.zoom = 1;
-    camera.snapTo(Vector2.all(0));
+    camera.viewfinder.zoom = 1;
+    camera.viewfinder.position = Vector2.zero();
   }
 }

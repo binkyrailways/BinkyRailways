@@ -16,6 +16,7 @@
 //
 
 import 'package:flame/components.dart';
+import 'package:flame/events.dart';
 import 'package:flutter/material.dart';
 import 'package:flame/extensions.dart';
 import 'dart:math';
@@ -24,11 +25,11 @@ import 'entity_component.dart';
 import 'view_settings.dart';
 import '../api.dart' as mapi;
 
-class BlockComponent extends EntityComponent with Tappable {
+class BlockComponent extends EntityComponent with TapCallbacks {
   final mapi.Block model;
 
   BlockComponent(ViewSettings viewSettings, {required this.model})
-      : super(viewSettings) {
+    : super(viewSettings) {
     loadPosition(model.position);
   }
 
@@ -47,14 +48,18 @@ class BlockComponent extends EntityComponent with Tappable {
       canvas.save();
 
       // Draw background
-      final rrect =
-          RRect.fromRectAndRadius(size.toRect(), Radius.circular(minDim / 3));
+      final rrect = RRect.fromRectAndRadius(
+        size.toRect(),
+        Radius.circular(minDim / 3),
+      );
       canvas.clipRRect(rrect);
       final bgColors = backgroundColors();
-      canvas.drawPaint(Paint()
-        ..shader = bgColors
-            .asGradient(model.reverseSides)
-            .createShader(size.toRect()));
+      canvas.drawPaint(
+        Paint()
+          ..shader = bgColors
+              .asGradient(model.reverseSides)
+              .createShader(size.toRect()),
+      );
 
       // Draw front
       final frontRect = model.reverseSides
@@ -63,11 +68,17 @@ class BlockComponent extends EntityComponent with Tappable {
       canvas.drawRect(frontRect, Paint()..color = frontColor());
       // Draw description
       canvas.renderRotated(
-          getTextRotation(model.position), Vector2(size.x / 2, size.y / 2),
-          (canvas) {
-        textPaint.render(canvas, description(), Vector2(size.x / 2, size.y / 2),
-            anchor: Anchor.center);
-      });
+        getTextRotation(model.position),
+        Vector2(size.x / 2, size.y / 2),
+        (canvas) {
+          textPaint.render(
+            canvas,
+            description(),
+            Vector2(size.x / 2, size.y / 2),
+            anchor: Anchor.center,
+          );
+        },
+      );
       // Draw border
       final borderPaint = Paint()
         ..color = Colors.black
@@ -95,9 +106,7 @@ class BlockColors {
 
   BlockColors(this.front, this.back);
 
-  BlockColors.single(Color c)
-      : front = c,
-        back = c;
+  BlockColors.single(Color c) : front = c, back = c;
 
   LinearGradient asGradient(bool reverseSides) {
     if (reverseSides) {

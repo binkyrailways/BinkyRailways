@@ -17,32 +17,41 @@
 
 import 'package:binky/models/_state_model.dart';
 import 'package:flame/components.dart';
-import 'package:flame/input.dart';
+import 'package:flame/events.dart';
 
 import '../output_component.dart' as common;
 import '../view_settings.dart';
 import '../../api.dart' as api;
 import '../../models.dart';
 
-class OutputComponent extends common.OutputComponent with Tappable {
+class OutputComponent extends common.OutputComponent with TapCallbacks {
   Holder<api.OutputState> state;
   final StateModel stateModel;
 
-  OutputComponent(ViewSettings viewSettings,
-      {required this.state, required this.stateModel})
-      : super(viewSettings, model: state.last.model);
+  OutputComponent(
+    ViewSettings viewSettings, {
+    required this.state,
+    required this.stateModel,
+  }) : super(viewSettings, model: state.last.model);
 
   @override
-  bool onTapUp(TapUpInfo info) {
+  void onTapDown(TapDownEvent event) {
+    if (!onVisibleLayer()) {
+      event.continuePropagation = true;
+    }
+  }
+
+  @override
+  void onTapUp(TapUpEvent event) {
     if (onVisibleLayer()) {
       final sw = state.last;
       if (sw.hasBinaryOutput()) {
         stateModel.setBinaryOutputActive(
-            model.id, !sw.binaryOutput.activeActual);
+          model.id,
+          !sw.binaryOutput.activeActual,
+        );
       }
-      return false;
     }
-    return true;
   }
 
   @override

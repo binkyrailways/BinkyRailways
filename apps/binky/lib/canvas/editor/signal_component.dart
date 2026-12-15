@@ -17,7 +17,7 @@
 
 import 'package:binky/colors.dart';
 import 'package:flame/components.dart';
-import 'package:flame/input.dart';
+import 'package:flame/events.dart';
 import 'package:protobuf/protobuf.dart';
 
 import '../signal_component.dart' as common;
@@ -29,17 +29,18 @@ import './position_draggable.dart';
 import './module_game.dart';
 
 class SignalComponent extends common.SignalComponent
-    with Tappable, Draggable, PositionDraggable<mapi.Signal> {
+    with TapCallbacks, DragCallbacks, PositionDraggable<mapi.Signal> {
   final EditorContext editorCtx;
   final ModelModel modelModel;
   final ModuleGame game;
 
-  SignalComponent(ViewSettings viewSettings,
-      {required this.editorCtx,
-      required mapi.Signal model,
-      required this.modelModel,
-      required this.game})
-      : super(viewSettings, model: model);
+  SignalComponent(
+    ViewSettings viewSettings, {
+    required this.editorCtx,
+    required mapi.Signal model,
+    required this.modelModel,
+    required this.game,
+  }) : super(viewSettings, model: model);
 
   @override
   Future<void> savePosition(void Function(mapi.Position) editor) async {
@@ -51,12 +52,17 @@ class SignalComponent extends common.SignalComponent
   }
 
   @override
-  bool onTapUp(TapUpInfo event) {
+  void onTapDown(TapDownEvent event) {
+    if (!onVisibleLayer()) {
+      event.continuePropagation = true;
+    }
+  }
+
+  @override
+  void onTapUp(TapUpEvent event) {
     if (onVisibleLayer()) {
       editorCtx.select(EntitySelector.signal(model));
-      return false;
     }
-    return true;
   }
 
   _isSelected() => editorCtx.selector.idOf(EntityType.signal) == model.id;
