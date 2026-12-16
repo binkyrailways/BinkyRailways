@@ -33,7 +33,7 @@ class LocPane extends StatelessWidget {
             future: state.getLocState(id),
             builder: (context, snapshot) {
               if (!snapshot.hasData) {
-                return const Text("Loading...");
+                return Text(snapshot.hasError ? "Failed to load loc" : "Loading...");
               }
               final locState = snapshot.data!.last;
               final directionStyle = ButtonStyle(

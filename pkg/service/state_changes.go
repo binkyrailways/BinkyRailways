@@ -98,6 +98,12 @@ func (s *service) GetStateChanges(req *api.GetStateChangesRequest, server api.St
 	// If requested, send all state objects
 	go func() {
 		for {
+			// Stop polling when the client cancels or disconnects.
+			select {
+			case <-ctx.Done():
+				return
+			default:
+			}
 			cnt := sendEntireState()
 			time.Sleep(time.Millisecond * 25)
 			if cnt > 0 {

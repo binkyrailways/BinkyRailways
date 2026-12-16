@@ -33,6 +33,7 @@ class StoragePage extends StatefulWidget {
 class _StoragePageState extends State<StoragePage> {
   final TextEditingController _textFieldController = TextEditingController();
   Timer? _updateTimer;
+  bool _updating = false;
 
   @override
   void dispose() {
@@ -41,8 +42,19 @@ class _StoragePageState extends State<StoragePage> {
   }
 
   void _ensureUpdateTimer(StorageModel model) {
-    _updateTimer ??= Timer.periodic(const Duration(seconds: 2),
-        (t) async => await model.updateRailwayEntries());
+    _updateTimer ??= Timer.periodic(const Duration(seconds: 2), (t) async {
+      if (_updating) {
+        return;
+      }
+      _updating = true;
+      try {
+        await model.updateRailwayEntries();
+      } catch (err) {
+        print(err);
+      } finally {
+        _updating = false;
+      }
+    });
   }
 
   @override

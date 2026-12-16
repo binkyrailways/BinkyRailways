@@ -27,6 +27,8 @@ import './generated/br_state_service.pbgrpc.dart';
 import './generated/br_storage_service.pbgrpc.dart';
 
 class APIClient {
+  static final Set<void Function()> _reloadListeners = {};
+
   final intf.ClientChannel _channel;
 
   final AppServiceClient _appClient;
@@ -54,12 +56,23 @@ class APIClient {
 
   StorageServiceClient storageClient() => _storageClient;
 
+  static void addReloadListener(void Function() listener) {
+    _reloadListeners.add(listener);
+  }
+
+  static void removeReloadListener(void Function() listener) {
+    _reloadListeners.remove(listener);
+  }
+
   static void reload(Uri uri) {
     final newInstance =
         APIClient._initialize(createChannel(uri.host, uri.port));
     final oldInstance = _instance;
     _instance = newInstance;
     oldInstance.shutdown();
+    for (final listener in _reloadListeners.toList()) {
+      listener();
+    }
   }
 
   void shutdown() {

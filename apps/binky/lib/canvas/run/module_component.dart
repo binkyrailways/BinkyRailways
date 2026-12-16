@@ -72,49 +72,56 @@ class ModuleComponent extends common.ModuleComponent {
           sensors: sensors,
           railPoints: railPoints));
     }
-    for (var blockRef in railway.blocks) {
-      try {
-        final blockState = await stateModel.getBlockState(blockRef.id);
+    final blockStates = await _getStates(
+        railway.blocks.map((ref) => ref.id), stateModel.getBlockState);
+    for (final blockState in blockStates) {
+      if (blockState != null) {
         add(BlockComponent(viewSettings, state: blockState, game: game));
-      } catch (err) {
-        print(err);
       }
     }
-    for (var junctionRef in railway.junctions) {
-      try {
-        final junctionState = await stateModel.getJunctionState(junctionRef.id);
+    final junctionStates = await _getStates(
+        railway.junctions.map((ref) => ref.id), stateModel.getJunctionState);
+    for (final junctionState in junctionStates) {
+      if (junctionState != null) {
         add(JunctionComponent(viewSettings,
             state: junctionState, stateModel: stateModel));
-      } catch (err) {
-        print(err);
       }
     }
-    for (var outputRef in railway.outputs) {
-      try {
-        final outputState = await stateModel.getOutputState(outputRef.id);
+    final outputStates = await _getStates(
+        railway.outputs.map((ref) => ref.id), stateModel.getOutputState);
+    for (final outputState in outputStates) {
+      if (outputState != null) {
         add(OutputComponent(viewSettings,
             state: outputState, stateModel: stateModel));
-      } catch (err) {
-        print(err);
       }
     }
-    for (var sensorRef in railway.sensors) {
-      try {
-        final sensorState = await stateModel.getSensorState(sensorRef.id);
+    final sensorStates = await _getStates(
+        railway.sensors.map((ref) => ref.id), stateModel.getSensorState);
+    for (final sensorState in sensorStates) {
+      if (sensorState != null) {
         add(SensorComponent(viewSettings,
             state: sensorState, stateModel: stateModel));
-      } catch (err) {
-        print(err);
       }
     }
-    for (var signalRef in railway.signals) {
-      try {
-        final signalState = await stateModel.getSignalState(signalRef.id);
+    final signalStates = await _getStates(
+        railway.signals.map((ref) => ref.id), stateModel.getSignalState);
+    for (final signalState in signalStates) {
+      if (signalState != null) {
         add(SignalComponent(viewSettings,
             state: signalState, stateModel: stateModel));
-      } catch (err) {
-        print(err);
       }
     }
+  }
+
+  Future<List<Holder<T>?>> _getStates<T>(
+      Iterable<String> ids, Future<Holder<T>> Function(String) getState) {
+    return Future.wait(ids.map<Future<Holder<T>?>>((id) async {
+      try {
+        return await getState(id);
+      } catch (err) {
+        print(err);
+        return null;
+      }
+    }));
   }
 }

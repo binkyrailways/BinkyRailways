@@ -31,12 +31,16 @@ class AppModel extends ChangeNotifier {
   Future<AppInfo?> updateAppInfo() async {
     try {
       final appClient = mapi.APIClient().appClient();
-      _appInfo = await appClient.getAppInfo(Empty());
+      final info = await appClient.getAppInfo(Empty());
+      if (_appInfo != info) {
+        _appInfo = info;
+        notifyListeners();
+      }
+      return info;
     } catch (e) {
-      _appInfo = null;
+      // Keep the last known info on transient errors.
+      return _appInfo;
     }
-    notifyListeners();
-    return _appInfo;
   }
 
   // getAppInfo returns the cached app info, unless no such cached
