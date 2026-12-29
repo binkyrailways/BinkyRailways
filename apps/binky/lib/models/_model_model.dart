@@ -20,10 +20,12 @@ import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:binky/api/generated/br_model_service.pb.dart';
+import 'package:binky/api/generated/br_model_types.pbenum.dart';
 import 'package:binky/api/generated/br_storage_service.pbgrpc.dart';
 import 'package:binky/api/generated/br_storage_types.pb.dart';
 
 import '../api.dart' as mapi;
+
 import 'package:flutter/material.dart';
 
 class ModelModel extends ChangeNotifier {
@@ -112,10 +114,9 @@ class ModelModel extends ChangeNotifier {
   // Create a new railway entry and load it.
   Future<void> createAndLoadRailway(String name) async {
     var storageClient = mapi.APIClient().storageClient();
-    final entry =
-        await storageClient.createRailwayEntry(CreateRailwayEntryRequest(
-      name: name,
-    ));
+    final entry = await storageClient.createRailwayEntry(
+      CreateRailwayEntryRequest(name: name),
+    );
     await loadRailway(entry);
   }
 
@@ -214,8 +215,9 @@ class ModelModel extends ChangeNotifier {
     }
     // Load from API
     var modelClient = mapi.APIClient().modelClient();
-    final image =
-        await modelClient.getModuleBackgroundImage(mapi.IDRequest(id: id));
+    final image = await modelClient.getModuleBackgroundImage(
+      mapi.IDRequest(id: id),
+    );
     final decoded = await _getImage(image.contentBase64);
     _moduleBackgroundImages[id] = decoded;
     return decoded;
@@ -231,12 +233,11 @@ class ModelModel extends ChangeNotifier {
 
   // Update the background image of the given module
   Future<void> updateModuleBackgroundImage(
-      mapi.Module value, List<int> image) async {
+    mapi.Module value,
+    List<int> image,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    final req = ImageIDRequest(
-      id: value.id,
-      image: image,
-    );
+    final req = ImageIDRequest(id: value.id, image: image);
     var updated = await modelClient.updateModuleBackgroundImage(req);
     _modules[updated.id] = updated;
     notifyListeners();
@@ -290,10 +291,7 @@ class ModelModel extends ChangeNotifier {
   // Update the image of the given loc
   Future<void> updateLocImage(mapi.Loc value, List<int> image) async {
     var modelClient = mapi.APIClient().modelClient();
-    final req = ImageIDRequest(
-      id: value.id,
-      image: image,
-    );
+    final req = ImageIDRequest(id: value.id, image: image);
     var updated = await modelClient.updateLocImage(req);
     _locs[updated.id] = updated;
     notifyListeners();
@@ -432,8 +430,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var updated = await modelClient.updateBlock(value);
     _blocks[updated.id] = updated;
-    _modules[updated.moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: updated.moduleId));
+    _modules[updated.moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: updated.moduleId),
+    );
     notifyListeners();
   }
 
@@ -442,8 +441,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var added = await modelClient.addBlock(mapi.IDRequest(id: moduleId));
     _blocks[added.id] = added;
-    _modules[moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: moduleId));
+    _modules[moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: moduleId),
+    );
     notifyListeners();
     return added;
   }
@@ -479,8 +479,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var updated = await modelClient.updateBlockGroup(value);
     _blockGroups[updated.id] = updated;
-    _modules[updated.moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: updated.moduleId));
+    _modules[updated.moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: updated.moduleId),
+    );
     notifyListeners();
   }
 
@@ -489,8 +490,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var added = await modelClient.addBlockGroup(mapi.IDRequest(id: moduleId));
     _blockGroups[added.id] = added;
-    _modules[moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: moduleId));
+    _modules[moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: moduleId),
+    );
     notifyListeners();
     return added;
   }
@@ -498,8 +500,9 @@ class ModelModel extends ChangeNotifier {
   // Delete the given block group
   Future<void> deleteBlockGroup(mapi.BlockGroup value) async {
     var modelClient = mapi.APIClient().modelClient();
-    final updated =
-        await modelClient.deleteBlockGroup(mapi.IDRequest(id: value.id));
+    final updated = await modelClient.deleteBlockGroup(
+      mapi.IDRequest(id: value.id),
+    );
     _blockGroups.remove(value.id);
     _modules[updated.id] = updated;
     notifyListeners();
@@ -527,8 +530,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var updated = await modelClient.updateEdge(value);
     _edges[updated.id] = updated;
-    _modules[updated.moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: updated.moduleId));
+    _modules[updated.moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: updated.moduleId),
+    );
     notifyListeners();
   }
 
@@ -537,8 +541,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var added = await modelClient.addEdge(mapi.IDRequest(id: moduleId));
     _edges[added.id] = added;
-    _modules[moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: moduleId));
+    _modules[moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: moduleId),
+    );
     notifyListeners();
     return added;
   }
@@ -574,8 +579,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var updated = await modelClient.updateJunction(value);
     _junctions[updated.id] = updated;
-    _modules[updated.moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: updated.moduleId));
+    _modules[updated.moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: updated.moduleId),
+    );
     notifyListeners();
   }
 
@@ -584,8 +590,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var added = await modelClient.addSwitch(mapi.IDRequest(id: moduleId));
     _junctions[added.id] = added;
-    _modules[moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: moduleId));
+    _modules[moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: moduleId),
+    );
     notifyListeners();
     return added;
   }
@@ -593,8 +600,9 @@ class ModelModel extends ChangeNotifier {
   // Delete the given junction
   Future<void> deleteJunction(mapi.Junction value) async {
     var modelClient = mapi.APIClient().modelClient();
-    final updated =
-        await modelClient.deleteJunction(mapi.IDRequest(id: value.id));
+    final updated = await modelClient.deleteJunction(
+      mapi.IDRequest(id: value.id),
+    );
     _junctions.remove(value.id);
     _modules[updated.id] = updated;
     notifyListeners();
@@ -622,8 +630,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var updated = await modelClient.updateOutput(value);
     _outputs[updated.id] = updated;
-    _modules[updated.moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: updated.moduleId));
+    _modules[updated.moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: updated.moduleId),
+    );
     notifyListeners();
   }
 
@@ -632,8 +641,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var added = await modelClient.addBinaryOutput(mapi.IDRequest(id: moduleId));
     _outputs[added.id] = added;
-    _modules[moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: moduleId));
+    _modules[moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: moduleId),
+    );
     notifyListeners();
     return added;
   }
@@ -641,8 +651,9 @@ class ModelModel extends ChangeNotifier {
   // Delete the given output
   Future<void> deleteOutput(mapi.Output value) async {
     var modelClient = mapi.APIClient().modelClient();
-    final updated =
-        await modelClient.deleteOutput(mapi.IDRequest(id: value.id));
+    final updated = await modelClient.deleteOutput(
+      mapi.IDRequest(id: value.id),
+    );
     _outputs.remove(value.id);
     _modules[updated.id] = updated;
     notifyListeners();
@@ -676,8 +687,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var updated = await modelClient.updateRoute(value);
     _routes[updated.id] = updated;
-    _modules[updated.moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: updated.moduleId));
+    _modules[updated.moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: updated.moduleId),
+    );
     notifyListeners();
   }
 
@@ -686,8 +698,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var added = await modelClient.addRoute(mapi.IDRequest(id: moduleId));
     _routes[added.id] = added;
-    _modules[moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: moduleId));
+    _modules[moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: moduleId),
+    );
     notifyListeners();
     return added;
   }
@@ -703,14 +716,18 @@ class ModelModel extends ChangeNotifier {
 
   // Add a crossing junction (of type switch) to a given route.
   Future<mapi.Route> addRouteCrossingJunctionSwitch(
-      String routeId, String junctionId, mapi.SwitchDirection direction) async {
+    String routeId,
+    String junctionId,
+    mapi.SwitchDirection direction,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
     var updated = await modelClient.addRouteCrossingJunctionSwitch(
-        mapi.AddRouteCrossingJunctionSwitchRequest(
-      routeId: routeId,
-      junctionId: junctionId,
-      direction: direction,
-    ));
+      mapi.AddRouteCrossingJunctionSwitchRequest(
+        routeId: routeId,
+        junctionId: junctionId,
+        direction: direction,
+      ),
+    );
     _routes[updated.id] = updated;
     notifyListeners();
     return updated;
@@ -718,13 +735,16 @@ class ModelModel extends ChangeNotifier {
 
   // Remove a crossing junction from a given route.
   Future<mapi.Route> removeRouteCrossingJunction(
-      String routeId, String junctionId) async {
+    String routeId,
+    String junctionId,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated = await modelClient
-        .removeRouteCrossingJunction(mapi.RemoveRouteCrossingJunctionRequest(
-      routeId: routeId,
-      junctionId: junctionId,
-    ));
+    var updated = await modelClient.removeRouteCrossingJunction(
+      mapi.RemoveRouteCrossingJunctionRequest(
+        routeId: routeId,
+        junctionId: junctionId,
+      ),
+    );
     _routes[updated.id] = updated;
     notifyListeners();
     return updated;
@@ -732,14 +752,18 @@ class ModelModel extends ChangeNotifier {
 
   // Add an output (of type binary output) to a given route.
   Future<mapi.Route> addRouteBinaryOutput(
-      String routeId, String outputId, bool active) async {
+    String routeId,
+    String outputId,
+    bool active,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated =
-        await modelClient.addRouteBinaryOutput(mapi.AddRouteBinaryOutputRequest(
-      routeId: routeId,
-      outputId: outputId,
-      active: active,
-    ));
+    var updated = await modelClient.addRouteBinaryOutput(
+      mapi.AddRouteBinaryOutputRequest(
+        routeId: routeId,
+        outputId: outputId,
+        active: active,
+      ),
+    );
     _routes[updated.id] = updated;
     notifyListeners();
     return updated;
@@ -748,121 +772,184 @@ class ModelModel extends ChangeNotifier {
   // Remove an output from a given route.
   Future<mapi.Route> removeRouteOutput(String routeId, String outputId) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated =
-        await modelClient.removeRouteOutput(mapi.RemoveRouteOutputRequest(
-      routeId: routeId,
-      outputId: outputId,
-    ));
+    var updated = await modelClient.removeRouteOutput(
+      mapi.RemoveRouteOutputRequest(routeId: routeId, outputId: outputId),
+    );
     _routes[updated.id] = updated;
     notifyListeners();
     return updated;
   }
 
+  void _updateRouteEventParent(mapi.UpdatedRouteEventParent updated) {
+    if (updated.route.hasId()) {
+      _routes[updated.route.id] = updated.route;
+    }
+    if (updated.block.hasId()) {
+      _blocks[updated.block.id] = updated.block;
+    }
+  }
+
   // Add an event to a route.
-  Future<mapi.Route> addRouteEvent(String routeId, String sensorId) async {
+  Future<mapi.UpdatedRouteEventParent> addRouteEvent(
+    mapi.RouteEventParent parent,
+    String sensorId,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated = await modelClient.addRouteEvent(mapi.AddRouteEventRequest(
-      routeId: routeId,
-      sensorId: sensorId,
-    ));
-    _routes[updated.id] = updated;
+    var updated = await modelClient.addRouteEvent(
+      mapi.AddRouteEventRequest(parent: parent, sensorId: sensorId),
+    );
+    _updateRouteEventParent(updated);
     notifyListeners();
     return updated;
   }
 
   // Move the even with given sensor ID up by 1 entry.
-  Future<mapi.Route> moveRouteEventUp(String routeId, String sensorId) async {
+  Future<mapi.UpdatedRouteEventParent> moveRouteEventUp(
+    mapi.RouteEventParent parent,
+    String sensorId,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated = await modelClient.moveRouteEventUp(mapi.MoveRouteEventRequest(
-      routeId: routeId,
-      sensorId: sensorId,
-    ));
-    _routes[updated.id] = updated;
+    var updated = await modelClient.moveRouteEventUp(
+      mapi.MoveRouteEventRequest(parent: parent, sensorId: sensorId),
+    );
+    _updateRouteEventParent(updated);
     notifyListeners();
     return updated;
   }
 
   // Move the even with given sensor ID down by 1 entry.
-  Future<mapi.Route> moveRouteEventDown(String routeId, String sensorId) async {
+  Future<mapi.UpdatedRouteEventParent> moveRouteEventDown(
+    mapi.RouteEventParent parent,
+    String sensorId,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated =
-        await modelClient.moveRouteEventDown(mapi.MoveRouteEventRequest(
-      routeId: routeId,
-      sensorId: sensorId,
-    ));
-    _routes[updated.id] = updated;
+    var updated = await modelClient.moveRouteEventDown(
+      mapi.MoveRouteEventRequest(parent: parent, sensorId: sensorId),
+    );
+    _updateRouteEventParent(updated);
     notifyListeners();
     return updated;
   }
 
   // Remove an event from a route.
-  Future<mapi.Route> removeRouteEvent(String routeId, String sensorId) async {
+  Future<mapi.UpdatedRouteEventParent> removeRouteEvent(
+    mapi.RouteEventParent parent,
+    String sensorId,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated =
-        await modelClient.removeRouteEvent(mapi.RemoveRouteEventRequest(
-      routeId: routeId,
-      sensorId: sensorId,
-    ));
-    _routes[updated.id] = updated;
+    var updated = await modelClient.removeRouteEvent(
+      mapi.RemoveRouteEventRequest(parent: parent, sensorId: sensorId),
+    );
+    _updateRouteEventParent(updated);
     notifyListeners();
     return updated;
   }
 
   // Add a behavior to an event in a route.
-  Future<mapi.Route> addRouteEventBehavior(
-      String routeId, String sensorId) async {
+  Future<mapi.UpdatedRouteEventParent> addRouteEventBehavior(
+    mapi.RouteEventParent parent,
+    String sensorId,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated = await modelClient
-        .addRouteEventBehavior(mapi.AddRouteEventBehaviorRequest(
-      routeId: routeId,
-      sensorId: sensorId,
-    ));
-    _routes[updated.id] = updated;
+    var updated = await modelClient.addRouteEventBehavior(
+      mapi.AddRouteEventBehaviorRequest(parent: parent, sensorId: sensorId),
+    );
+    _updateRouteEventParent(updated);
+    notifyListeners();
+    return updated;
+  }
+
+  // Add a behavior to an event in a route.
+  Future<mapi.UpdatedRouteEventParent> addRouteEventBehaviorWithStateBehavior(
+    mapi.RouteEventParent parent,
+    String sensorId,
+    mapi.RouteStateBehavior stateBehavior,
+  ) async {
+    var modelClient = mapi.APIClient().modelClient();
+    var updated = await modelClient.addRouteEventBehavior(
+      mapi.AddRouteEventBehaviorRequest(parent: parent, sensorId: sensorId),
+    );
+    _updateRouteEventParent(updated);
+    if (parent.hasRouteId()) {
+      final updatedEvt = updated.route.events.firstWhere(
+        (x) => x.sensor.id == sensorId,
+      );
+      updatedEvt.behaviors.last.stateBehavior = stateBehavior;
+      await updateRoute(updated.route);
+    } else if (parent.hasBlockId()) {
+      switch (parent.blockSide) {
+        case BlockSide.FRONT:
+          final updatedEvt = updated.block.routesToFrontSideEvents.firstWhere(
+            (x) => x.sensor.id == sensorId,
+          );
+          updatedEvt.behaviors.last.stateBehavior = stateBehavior;
+          break;
+        case BlockSide.BACK:
+          final updatedEvt = updated.block.routesToBackSideEvents.firstWhere(
+            (x) => x.sensor.id == sensorId,
+          );
+          updatedEvt.behaviors.last.stateBehavior = stateBehavior;
+          break;
+      }
+      await updateBlock(updated.block);
+    }
     notifyListeners();
     return updated;
   }
 
   // Remove a behavior from an event in a route.
-  Future<mapi.Route> removeRouteEventBehavior(
-      String routeId, String sensorId, int index) async {
+  Future<mapi.UpdatedRouteEventParent> removeRouteEventBehavior(
+    mapi.RouteEventParent parent,
+    String sensorId,
+    int index,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated = await modelClient
-        .removeRouteEventBehavior(mapi.RemoveRouteEventBehaviorRequest(
-      routeId: routeId,
-      sensorId: sensorId,
-      index: index,
-    ));
-    _routes[updated.id] = updated;
+    var updated = await modelClient.removeRouteEventBehavior(
+      mapi.RemoveRouteEventBehaviorRequest(
+        parent: parent,
+        sensorId: sensorId,
+        index: index,
+      ),
+    );
+    _updateRouteEventParent(updated);
     notifyListeners();
     return updated;
   }
 
   // Move a behavior up in an event in a route.
-  Future<mapi.Route> moveRouteEventBehaviorUp(
-      String routeId, String sensorId, int index) async {
+  Future<mapi.UpdatedRouteEventParent> moveRouteEventBehaviorUp(
+    mapi.RouteEventParent parent,
+    String sensorId,
+    int index,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated = await modelClient
-        .moveRouteEventBehaviorUp(mapi.MoveRouteEventBehaviorRequest(
-      routeId: routeId,
-      sensorId: sensorId,
-      index: index,
-    ));
-    _routes[updated.id] = updated;
+    var updated = await modelClient.moveRouteEventBehaviorUp(
+      mapi.MoveRouteEventBehaviorRequest(
+        parent: parent,
+        sensorId: sensorId,
+        index: index,
+      ),
+    );
+    _updateRouteEventParent(updated);
     notifyListeners();
     return updated;
   }
 
   // Move a behavior down in an event in a route.
-  Future<mapi.Route> moveRouteEventBehaviorDown(
-      String routeId, String sensorId, int index) async {
+  Future<mapi.UpdatedRouteEventParent> moveRouteEventBehaviorDown(
+    mapi.RouteEventParent parent,
+    String sensorId,
+    int index,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated = await modelClient
-        .moveRouteEventBehaviorDown(mapi.MoveRouteEventBehaviorRequest(
-      routeId: routeId,
-      sensorId: sensorId,
-      index: index,
-    ));
-    _routes[updated.id] = updated;
+    var updated = await modelClient.moveRouteEventBehaviorDown(
+      mapi.MoveRouteEventBehaviorRequest(
+        parent: parent,
+        sensorId: sensorId,
+        index: index,
+      ),
+    );
+    _updateRouteEventParent(updated);
     notifyListeners();
     return updated;
   }
@@ -889,8 +976,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var updated = await modelClient.updateSensor(value);
     _sensors[updated.id] = updated;
-    _modules[updated.moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: updated.moduleId));
+    _modules[updated.moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: updated.moduleId),
+    );
     notifyListeners();
   }
 
@@ -899,8 +987,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var added = await modelClient.addBinarySensor(mapi.IDRequest(id: moduleId));
     _sensors[added.id] = added;
-    _modules[moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: moduleId));
+    _modules[moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: moduleId),
+    );
     notifyListeners();
     return added;
   }
@@ -908,8 +997,9 @@ class ModelModel extends ChangeNotifier {
   // Delete the given sensor
   Future<void> deleteSensor(mapi.Sensor value) async {
     var modelClient = mapi.APIClient().modelClient();
-    final updated =
-        await modelClient.deleteSensor(mapi.IDRequest(id: value.id));
+    final updated = await modelClient.deleteSensor(
+      mapi.IDRequest(id: value.id),
+    );
     _sensors.remove(value.id);
     _modules[updated.id] = updated;
     notifyListeners();
@@ -954,8 +1044,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var added = await modelClient.addRailPoint(mapi.IDRequest(id: moduleId));
     _railPoints[added.id] = added;
-    _modules[moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: moduleId));
+    _modules[moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: moduleId),
+    );
     notifyListeners();
     return added;
   }
@@ -965,16 +1056,18 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var updated = await modelClient.updateRailPoint(value);
     _railPoints[updated.id] = updated;
-    _modules[updated.moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: updated.moduleId));
+    _modules[updated.moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: updated.moduleId),
+    );
     notifyListeners();
   }
 
   // Delete the given rail point
   Future<void> deleteRailPoint(mapi.RailPoint value) async {
     var modelClient = mapi.APIClient().modelClient();
-    final updated =
-        await modelClient.deleteRailPoint(mapi.IDRequest(id: value.id));
+    final updated = await modelClient.deleteRailPoint(
+      mapi.IDRequest(id: value.id),
+    );
     _railPoints.remove(value.id);
     _modules[updated.id] = updated;
     notifyListeners();
@@ -985,8 +1078,9 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var added = await modelClient.addBlockSignal(mapi.IDRequest(id: moduleId));
     _signals[added.id] = added;
-    _modules[moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: moduleId));
+    _modules[moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: moduleId),
+    );
     notifyListeners();
     return added;
   }
@@ -996,16 +1090,18 @@ class ModelModel extends ChangeNotifier {
     var modelClient = mapi.APIClient().modelClient();
     var updated = await modelClient.updateSignal(value);
     _signals[updated.id] = updated;
-    _modules[updated.moduleId] =
-        await modelClient.getModule(mapi.IDRequest(id: updated.moduleId));
+    _modules[updated.moduleId] = await modelClient.getModule(
+      mapi.IDRequest(id: updated.moduleId),
+    );
     notifyListeners();
   }
 
   // Delete the given signal
   Future<void> deleteSignal(mapi.Signal value) async {
     var modelClient = mapi.APIClient().modelClient();
-    final updated =
-        await modelClient.deleteSignal(mapi.IDRequest(id: value.id));
+    final updated = await modelClient.deleteSignal(
+      mapi.IDRequest(id: value.id),
+    );
     _signals.remove(value.id);
     _modules[updated.id] = updated;
     notifyListeners();
@@ -1039,12 +1135,15 @@ class ModelModel extends ChangeNotifier {
 
   // Add a new local worker
   Future<mapi.BinkyNetLocalWorker> addBinkyNetLocalWorker(
-      String commandStationId) async {
+    String commandStationId,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var added = await modelClient
-        .addBinkyNetLocalWorker(mapi.IDRequest(id: commandStationId));
-    _commandStations[commandStationId] = await modelClient
-        .getCommandStation(mapi.IDRequest(id: commandStationId));
+    var added = await modelClient.addBinkyNetLocalWorker(
+      mapi.IDRequest(id: commandStationId),
+    );
+    _commandStations[commandStationId] = await modelClient.getCommandStation(
+      mapi.IDRequest(id: commandStationId),
+    );
     notifyListeners();
     return added;
   }
@@ -1052,8 +1151,9 @@ class ModelModel extends ChangeNotifier {
   // Delete the given local worker
   Future<void> deleteBinkyNetLocalWorker(mapi.BinkyNetLocalWorker value) async {
     var modelClient = mapi.APIClient().modelClient();
-    final updated = await modelClient
-        .deleteBinkyNetLocalWorker(mapi.IDRequest(id: value.id));
+    final updated = await modelClient.deleteBinkyNetLocalWorker(
+      mapi.IDRequest(id: value.id),
+    );
     _binkynetLocalWorkers.remove(value.id);
     _commandStations[updated.id] = updated;
     notifyListeners();
@@ -1062,8 +1162,9 @@ class ModelModel extends ChangeNotifier {
   // Add a new router to a binkynet local worker
   Future<mapi.BinkyNetRouter> addBinkyNetRouter(String localWorkerId) async {
     var modelClient = mapi.APIClient().modelClient();
-    var added =
-        await modelClient.addBinkyNetRouter(mapi.IDRequest(id: localWorkerId));
+    var added = await modelClient.addBinkyNetRouter(
+      mapi.IDRequest(id: localWorkerId),
+    );
     _binkynetLocalWorkers[localWorkerId] = await modelClient
         .getBinkyNetLocalWorker(mapi.IDRequest(id: localWorkerId));
     notifyListeners();
@@ -1072,18 +1173,22 @@ class ModelModel extends ChangeNotifier {
 
   // Delete the given binkynet router from the given local worker
   Future<void> deleteBinkyNetRouter(
-      mapi.BinkyNetLocalWorker lw, mapi.BinkyNetRouter value) async {
+    mapi.BinkyNetLocalWorker lw,
+    mapi.BinkyNetRouter value,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    _binkynetLocalWorkers[lw.id] = await modelClient
-        .deleteBinkyNetRouter(mapi.SubIDRequest(id: lw.id, subId: value.id));
+    _binkynetLocalWorkers[lw.id] = await modelClient.deleteBinkyNetRouter(
+      mapi.SubIDRequest(id: lw.id, subId: value.id),
+    );
     notifyListeners();
   }
 
   // Add a new device to a binkynet local worker
   Future<mapi.BinkyNetDevice> addBinkyNetDevice(String localWorkerId) async {
     var modelClient = mapi.APIClient().modelClient();
-    var added =
-        await modelClient.addBinkyNetDevice(mapi.IDRequest(id: localWorkerId));
+    var added = await modelClient.addBinkyNetDevice(
+      mapi.IDRequest(id: localWorkerId),
+    );
     _binkynetLocalWorkers[localWorkerId] = await modelClient
         .getBinkyNetLocalWorker(mapi.IDRequest(id: localWorkerId));
     notifyListeners();
@@ -1092,18 +1197,22 @@ class ModelModel extends ChangeNotifier {
 
   // Delete the given binkynet device from the given local worker
   Future<void> deleteBinkyNetDevice(
-      mapi.BinkyNetLocalWorker lw, mapi.BinkyNetDevice value) async {
+    mapi.BinkyNetLocalWorker lw,
+    mapi.BinkyNetDevice value,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    _binkynetLocalWorkers[lw.id] = await modelClient
-        .deleteBinkyNetDevice(mapi.SubIDRequest(id: lw.id, subId: value.id));
+    _binkynetLocalWorkers[lw.id] = await modelClient.deleteBinkyNetDevice(
+      mapi.SubIDRequest(id: lw.id, subId: value.id),
+    );
     notifyListeners();
   }
 
   // Add a new object to a binkynet local worker
   Future<mapi.BinkyNetObject> addBinkyNetObject(String localWorkerId) async {
     var modelClient = mapi.APIClient().modelClient();
-    var added =
-        await modelClient.addBinkyNetObject(mapi.IDRequest(id: localWorkerId));
+    var added = await modelClient.addBinkyNetObject(
+      mapi.IDRequest(id: localWorkerId),
+    );
     _binkynetLocalWorkers[localWorkerId] = await modelClient
         .getBinkyNetLocalWorker(mapi.IDRequest(id: localWorkerId));
     notifyListeners();
@@ -1112,35 +1221,44 @@ class ModelModel extends ChangeNotifier {
 
   // Delete the given binkynet object from the given local worker
   Future<void> deleteBinkyNetObject(
-      mapi.BinkyNetLocalWorker lw, mapi.BinkyNetObject value) async {
+    mapi.BinkyNetLocalWorker lw,
+    mapi.BinkyNetObject value,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    _binkynetLocalWorkers[lw.id] = await modelClient
-        .deleteBinkyNetObject(mapi.SubIDRequest(id: lw.id, subId: value.id));
+    _binkynetLocalWorkers[lw.id] = await modelClient.deleteBinkyNetObject(
+      mapi.SubIDRequest(id: lw.id, subId: value.id),
+    );
     notifyListeners();
   }
 
   // Add a new object to a binkynet local worker
-  Future<mapi.BinkyNetLocalWorker> addBinkyNetObjectsGroup(String localWorkerId,
-      String bnDeviceId, mapi.BinkyNetObjectsGroupType type) async {
+  Future<mapi.BinkyNetLocalWorker> addBinkyNetObjectsGroup(
+    String localWorkerId,
+    String bnDeviceId,
+    mapi.BinkyNetObjectsGroupType type,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated = await modelClient
-        .addBinkyNetObjectsGroup(mapi.AddBinkyNetObjectsGroupRequest(
-      localWorkerId: localWorkerId,
-      deviceId: bnDeviceId,
-      type: type,
-    ));
+    var updated = await modelClient.addBinkyNetObjectsGroup(
+      mapi.AddBinkyNetObjectsGroupRequest(
+        localWorkerId: localWorkerId,
+        deviceId: bnDeviceId,
+        type: type,
+      ),
+    );
     _binkynetLocalWorkers[localWorkerId] = updated;
     notifyListeners();
     return updated;
   }
 
   // Add a rail point to a given route.
-  Future<mapi.Route> addRouteRailPoint(String routeId, String railPointId) async {
+  Future<mapi.Route> addRouteRailPoint(
+    String routeId,
+    String railPointId,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated = await modelClient.addRouteRailPoint(mapi.AddRouteRailPointRequest(
-      routeId: routeId,
-      railPointId: railPointId,
-    ));
+    var updated = await modelClient.addRouteRailPoint(
+      mapi.AddRouteRailPointRequest(routeId: routeId, railPointId: railPointId),
+    );
     _routes[updated.id] = updated;
     notifyListeners();
     return updated;
@@ -1148,12 +1266,16 @@ class ModelModel extends ChangeNotifier {
 
   // Remove a rail point from a given route.
   Future<mapi.Route> removeRouteRailPoint(
-      String routeId, String railPointId) async {
+    String routeId,
+    String railPointId,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated = await modelClient.removeRouteRailPoint(mapi.RemoveRouteRailPointRequest(
-      routeId: routeId,
-      railPointId: railPointId,
-    ));
+    var updated = await modelClient.removeRouteRailPoint(
+      mapi.RemoveRouteRailPointRequest(
+        routeId: routeId,
+        railPointId: railPointId,
+      ),
+    );
     _routes[updated.id] = updated;
     notifyListeners();
     return updated;
@@ -1161,12 +1283,16 @@ class ModelModel extends ChangeNotifier {
 
   // Move a rail point up in a given route.
   Future<mapi.Route> moveRouteRailPointUp(
-      String routeId, String railPointId) async {
+    String routeId,
+    String railPointId,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated = await modelClient.moveRouteRailPointUp(mapi.MoveRouteRailPointRequest(
-      routeId: routeId,
-      railPointId: railPointId,
-    ));
+    var updated = await modelClient.moveRouteRailPointUp(
+      mapi.MoveRouteRailPointRequest(
+        routeId: routeId,
+        railPointId: railPointId,
+      ),
+    );
     _routes[updated.id] = updated;
     notifyListeners();
     return updated;
@@ -1174,12 +1300,16 @@ class ModelModel extends ChangeNotifier {
 
   // Move a rail point down in a given route.
   Future<mapi.Route> moveRouteRailPointDown(
-      String routeId, String railPointId) async {
+    String routeId,
+    String railPointId,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
-    var updated = await modelClient.moveRouteRailPointDown(mapi.MoveRouteRailPointRequest(
-      routeId: routeId,
-      railPointId: railPointId,
-    ));
+    var updated = await modelClient.moveRouteRailPointDown(
+      mapi.MoveRouteRailPointRequest(
+        routeId: routeId,
+        railPointId: railPointId,
+      ),
+    );
     _routes[updated.id] = updated;
     notifyListeners();
     return updated;
@@ -1187,9 +1317,118 @@ class ModelModel extends ChangeNotifier {
 
   // Evaluates a loc predicate for a given loc
   Future<mapi.EvaluateLocPredicateResult> evaluateLocPredicate(
-      String predicate, mapi.Loc loc) async {
+    String predicate,
+    mapi.Loc loc,
+  ) async {
     var modelClient = mapi.APIClient().modelClient();
     return await modelClient.evaluateLocPredicate(
-        mapi.EvaluateLocPredicateRequest(predicate: predicate, loc: loc));
+      mapi.EvaluateLocPredicateRequest(predicate: predicate, loc: loc),
+    );
+  }
+
+  // Resolve a RouteEventParent to the right list list of RouteEvents.
+  Future<ResolvedRouteEventParent> resolveRouteEventParent(
+    mapi.RouteEventParent parent,
+  ) async {
+    if (parent.hasRouteId()) {
+      final route = await getRoute(parent.routeId);
+      return ResolvedRouteEventParent(route: route);
+    }
+    if (parent.hasBlockId()) {
+      final block = await getBlock(parent.blockId);
+      return ResolvedRouteEventParent(
+        block: block,
+        blockSide: parent.blockSide,
+      );
+    }
+    throw Error();
+  }
+}
+
+class ResolvedRouteEventParent {
+  final mapi.Route? route;
+  final mapi.Block? block;
+  final mapi.BlockSide? blockSide;
+
+  const ResolvedRouteEventParent({this.route, this.block, this.blockSide});
+
+  mapi.RouteEventParent get asRouteEventParent {
+    final route = this.route;
+    if (route != null) {
+      return RouteEventParent(routeId: route.id);
+    }
+    final block = this.block;
+    if (block != null) {
+      return RouteEventParent(blockId: block.id, blockSide: blockSide);
+    }
+    throw Error();
+  }
+
+  String get description {
+    final route = this.route;
+    if (route != null) {
+      return route.description;
+    }
+    final block = this.block;
+    if (block != null) {
+      return block.description;
+    }
+    return "";
+  }
+
+  String get moduleId {
+    final route = this.route;
+    if (route != null) {
+      return route.moduleId;
+    }
+    final block = this.block;
+    if (block != null) {
+      return block.moduleId;
+    }
+    return "";
+  }
+
+  List<mapi.RouteEvent> get events {
+    final route = this.route;
+    if (route != null) {
+      return route.events;
+    }
+    final block = this.block;
+    if (block != null) {
+      switch (blockSide) {
+        case BlockSide.FRONT:
+          return block.routesToFrontSideEvents;
+        case BlockSide.BACK:
+          return block.routesToBackSideEvents;
+      }
+    }
+    throw Error();
+  }
+
+  Future<void> update(
+    ModelModel model,
+    void Function(List<mapi.RouteEvent>) editor,
+  ) async {
+    final route = this.route;
+    if (route != null) {
+      final current = await model.getRoute(route.id);
+      var update = current.clone();
+      editor(update.events);
+      await model.updateRoute(update);
+    }
+    final block = this.block;
+    if (block != null) {
+      final current = await model.getBlock(block.id);
+      var update = current.clone();
+      switch (blockSide) {
+        case BlockSide.FRONT:
+          editor(update.routesToFrontSideEvents);
+          break;
+        case BlockSide.BACK:
+          editor(update.routesToBackSideEvents);
+          break;
+      }
+      await model.updateBlock(update);
+    }
   }
 }

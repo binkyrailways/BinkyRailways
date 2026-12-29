@@ -16,7 +16,9 @@
 //
 
 import 'package:binky/components.dart';
+import 'package:binky/editor/blocks_tree.dart';
 import 'package:flutter/material.dart' hide Route;
+
 import 'dart:async';
 
 import '../models.dart';
@@ -24,7 +26,7 @@ import '../api.dart';
 
 class RouteEventSettings extends StatefulWidget {
   final ModelModel model;
-  final String routeId;
+  final RouteEventParent parent;
   final int eventIndex;
   final Future<void> Function(void Function(RouteEvent)) update;
   final Future<void> Function(int index) removeBehavior;
@@ -35,7 +37,7 @@ class RouteEventSettings extends StatefulWidget {
   const RouteEventSettings({
     Key? key,
     required this.model,
-    required this.routeId,
+    required this.parent,
     required this.eventIndex,
     required this.update,
     required this.removeBehavior,
@@ -102,8 +104,8 @@ class _RouteEventSettingsState extends State<RouteEventSettings> {
   }
 
   Future<void> _evaluateMatchingBehavior() async {
-    final route = await widget.model.getRoute(widget.routeId);
-    final event = route.events[widget.eventIndex];
+    final resolved = await widget.model.resolveRouteEventParent(widget.parent);
+    final event = resolved.events[widget.eventIndex];
     final locId = widget.selectedLocId;
     final loc = (locId != null) ? await widget.model.getLoc(locId) : null;
 
@@ -113,8 +115,10 @@ class _RouteEventSettingsState extends State<RouteEventSettings> {
     for (var i = 0; i < event.behaviors.length; i++) {
       final bhv = event.behaviors[i];
       // We evaluate even if loc is null to get validation status
-      final result = await widget.model
-          .evaluateLocPredicate(bhv.appliesTo, loc ?? Loc());
+      final result = await widget.model.evaluateLocPredicate(
+        bhv.appliesTo,
+        loc ?? Loc(),
+      );
       if (!result.valid) {
         errorMessages[i] = result.message;
       }
@@ -132,127 +136,132 @@ class _RouteEventSettingsState extends State<RouteEventSettings> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    return FutureBuilder<Route>(
-        future: widget.model.getRoute(widget.routeId),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return SizedBox(
-              width: screenWidth * 0.6,
-              child: const Text("Loading..."),
-            );
-          }
-          final route = snapshot.data!;
-          final event = route.events[widget.eventIndex];
-          _syncControllers(event.behaviors);
+    return FutureBuilder<ResolvedRouteEventParent>(
+      future: widget.model.resolveRouteEventParent(widget.parent),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
           return SizedBox(
-            width: screenWidth / 2,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ReorderableListView.builder(
-                  shrinkWrap: true,
-                  itemCount: event.behaviors.length,
-                  onReorder: (int oldIndex, int newIndex) async {
-                    if (newIndex > oldIndex) {
-                      newIndex -= 1;
-                    }
-                    if (oldIndex == newIndex) return;
-                    // Move behavior using multiple API calls since we only have moveUp/moveDown
-                    int current = oldIndex;
-                    while (current < newIndex) {
-                      await widget.moveBehaviorDown(current);
-                      current++;
-                    }
-                    while (current > newIndex) {
-                      await widget.moveBehaviorUp(current);
-                      current--;
-                    }
-                  },
-                  itemBuilder: (context, index) {
-                    final bhv = event.behaviors[index];
-                    final isMatched = _matchedIndex == index;
-                    final errorMessage = _errorMessages[index];
-                    return ListTile(
-                      key: Key("behavior-$index"),
-                      tileColor: isMatched ? Colors.green.withOpacity(0.3) : null,
-                      title: Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              controller: _controllers[index],
-                              onChanged: (value) async {
-                                await widget.update((update) {
-                                  update.behaviors[index].appliesTo = value;
-                                });
-                                _evaluateMatchingBehavior();
-                              },
-                              decoration: InputDecoration(
-                                labelText: "Locs",
-                                errorText: errorMessage,
-                                border: errorMessage != null
-                                    ? const OutlineInputBorder(
-                                        borderSide:
-                                            BorderSide(color: Colors.red))
-                                    : null,
-                              ),
+            width: screenWidth * 0.6,
+            child: const Text("Loading..."),
+          );
+        }
+        final resolved = snapshot.data!;
+        final event = resolved.events[widget.eventIndex];
+        _syncControllers(event.behaviors);
+        return SizedBox(
+          width: screenWidth / 2,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ReorderableListView.builder(
+                shrinkWrap: true,
+                itemCount: event.behaviors.length,
+                onReorder: (int oldIndex, int newIndex) async {
+                  if (newIndex > oldIndex) {
+                    newIndex -= 1;
+                  }
+                  if (oldIndex == newIndex) return;
+                  // Move behavior using multiple API calls since we only have moveUp/moveDown
+                  int current = oldIndex;
+                  while (current < newIndex) {
+                    await widget.moveBehaviorDown(current);
+                    current++;
+                  }
+                  while (current > newIndex) {
+                    await widget.moveBehaviorUp(current);
+                    current--;
+                  }
+                },
+                itemBuilder: (context, index) {
+                  final bhv = event.behaviors[index];
+                  final isMatched = _matchedIndex == index;
+                  final errorMessage = _errorMessages[index];
+                  return ListTile(
+                    key: Key("behavior-$index"),
+                    tileColor: isMatched ? Colors.green.withOpacity(0.3) : null,
+                    title: Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: _controllers[index],
+                            onChanged: (value) async {
+                              await widget.update((update) {
+                                update.behaviors[index].appliesTo = value;
+                              });
+                              _evaluateMatchingBehavior();
+                            },
+                            decoration: InputDecoration(
+                              labelText: "Locs",
+                              errorText: errorMessage,
+                              border: errorMessage != null
+                                  ? const OutlineInputBorder(
+                                      borderSide: BorderSide(color: Colors.red),
+                                    )
+                                  : null,
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          DropdownButton<RouteStateBehavior>(
-                            items: _routeStateBehaviorOptions(),
-                            value: bhv.stateBehavior,
-                            onChanged: (value) async {
-                              await widget.update((update) {
-                                if (value != null) {
-                                  update.behaviors[index].stateBehavior = value;
-                                }
-                              });
-                            },
-                          ),
-                          const SizedBox(width: 8),
-                          DropdownButton<LocSpeedBehavior>(
-                            items: _locSpeedBehaviorOptions(),
-                            value: bhv.speedBehavior,
-                            onChanged: (value) async {
-                              await widget.update((update) {
-                                if (value != null) {
-                                  update.behaviors[index].speedBehavior = value;
-                                }
-                              });
-                            },
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: () async {
-                              await widget.removeBehavior(index);
-                            },
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-          );
-        });
+                        ),
+                        const SizedBox(width: 8),
+                        DropdownButton<RouteStateBehavior>(
+                          items: _routeStateBehaviorOptions(),
+                          value: bhv.stateBehavior,
+                          onChanged: (value) async {
+                            await widget.update((update) {
+                              if (value != null) {
+                                update.behaviors[index].stateBehavior = value;
+                              }
+                            });
+                          },
+                        ),
+                        const SizedBox(width: 8),
+                        DropdownButton<LocSpeedBehavior>(
+                          items: _locSpeedBehaviorOptions(),
+                          value: bhv.speedBehavior,
+                          onChanged: (value) async {
+                            await widget.update((update) {
+                              if (value != null) {
+                                update.behaviors[index].speedBehavior = value;
+                              }
+                            });
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () async {
+                            await widget.removeBehavior(index);
+                          },
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   List<DropdownMenuItem<RouteStateBehavior>> _routeStateBehaviorOptions() {
     return RouteStateBehavior.values
-        .map((x) => DropdownMenuItem<RouteStateBehavior>(
-              child: Text(x.humanize()),
-              value: x,
-            ))
+        .map(
+          (x) => DropdownMenuItem<RouteStateBehavior>(
+            child: Text(x.humanize()),
+            value: x,
+          ),
+        )
         .toList();
   }
 
   List<DropdownMenuItem<LocSpeedBehavior>> _locSpeedBehaviorOptions() {
     return LocSpeedBehavior.values
-        .map((x) => DropdownMenuItem<LocSpeedBehavior>(
-              child: Text(x.humanize()),
-              value: x,
-            ))
+        .map(
+          (x) => DropdownMenuItem<LocSpeedBehavior>(
+            child: Text(x.humanize()),
+            value: x,
+          ),
+        )
         .toList();
   }
 }

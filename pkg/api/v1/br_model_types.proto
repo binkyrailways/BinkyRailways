@@ -446,6 +446,11 @@ message Block {
 
   // The block group that this block belongs to (if any).
   BlockGroupRef block_group = 19;
+
+  // Set of events that change the state of all routes ending in the front side of this block and it's running locs.
+  repeated RouteEvent routes_to_front_side_events = 20;
+  // Set of events that change the state of all routes ending in the back side of this block and it's running locs.
+  repeated RouteEvent routes_to_back_side_events = 21;
 }
 
 // Reference to a Block

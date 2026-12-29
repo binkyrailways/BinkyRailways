@@ -22,6 +22,7 @@ import (
 
 	"github.com/binkyrailways/BinkyRailways/pkg/core/model"
 	"github.com/binkyrailways/BinkyRailways/pkg/core/model/predicates"
+	"go.uber.org/multierr"
 )
 
 // FromModel converts a model block to an API block
@@ -48,6 +49,16 @@ func (dst *Block) FromModel(ctx context.Context, src model.Block) error {
 		}
 	}
 	dst.WaitPermissions = predicates.GeneratePredicate(src.GetWaitPermissions())
+	src.GetRoutesToFrontSideEvents().ForEach(func(re model.RouteEvent) {
+		reDst := &RouteEvent{}
+		reDst.FromModel(ctx, re)
+		dst.RoutesToFrontSideEvents = append(dst.RoutesToFrontSideEvents, reDst)
+	})
+	src.GetRoutesToBackSideEvents().ForEach(func(re model.RouteEvent) {
+		reDst := &RouteEvent{}
+		reDst.FromModel(ctx, re)
+		dst.RoutesToBackSideEvents = append(dst.RoutesToBackSideEvents, reDst)
+	})
 
 	return nil
 }
@@ -72,6 +83,12 @@ func (src *Block) ToModel(ctx context.Context, dst model.Block) error {
 	}
 	if err := dst.SetMaximumWaitTime(int(src.GetMaximumWaitTime())); err != nil {
 		return err
+	}
+	if len(src.GetRoutesToFrontSideEvents()) != dst.GetRoutesToFrontSideEvents().GetCount() {
+		return InvalidArgument("Unexpected number of routes-to-front-side-events (got %d, expected %d)", len(src.GetRoutesToFrontSideEvents()), dst.GetRoutesToFrontSideEvents().GetCount())
+	}
+	if len(src.GetRoutesToBackSideEvents()) != dst.GetRoutesToBackSideEvents().GetCount() {
+		return InvalidArgument("Unexpected number of routes-to-back-side-events (got %d, expected %d)", len(src.GetRoutesToBackSideEvents()), dst.GetRoutesToBackSideEvents().GetCount())
 	}
 	if src.GetWaitPermissions() != predicates.GeneratePredicate(dst.GetWaitPermissions()) {
 		// Wait permissions changed
@@ -107,6 +124,28 @@ func (src *Block) ToModel(ctx context.Context, dst model.Block) error {
 	}
 	if err := dst.SetBlockGroup(bg); err != nil {
 		return err
+	}
+	for _, x := range src.GetRoutesToFrontSideEvents() {
+		_, sensorID, err := SplitParentChildID(x.GetSensor().GetId())
+		if err != nil {
+			return err
+		}
+		dstRe, ok := dst.GetRoutesToFrontSideEvents().Get(sensorID)
+		if !ok {
+			return InvalidArgument("Unknown sensor ID: '%s'", sensorID)
+		}
+		multierr.AppendInto(&err, x.ToModel(ctx, dstRe))
+	}
+	for _, x := range src.GetRoutesToBackSideEvents() {
+		_, sensorID, err := SplitParentChildID(x.GetSensor().GetId())
+		if err != nil {
+			return err
+		}
+		dstRe, ok := dst.GetRoutesToBackSideEvents().Get(sensorID)
+		if !ok {
+			return InvalidArgument("Unknown sensor ID: '%s'", sensorID)
+		}
+		multierr.AppendInto(&err, x.ToModel(ctx, dstRe))
 	}
 
 	return nil

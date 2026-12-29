@@ -16,24 +16,23 @@
 //
 
 import 'package:flutter/material.dart' hide Route;
+
 import '../models.dart';
 import '../api.dart';
 import './route_event_settings.dart';
 
 class RouteEventDialog extends StatefulWidget {
   final ModelModel model;
-  final Route route;
+  final ResolvedRouteEventParent parent;
   final int eventIndex;
   final String description;
-  final Future<void> Function(void Function(Route)) update;
 
   const RouteEventDialog({
     Key? key,
     required this.model,
-    required this.route,
+    required this.parent,
     required this.eventIndex,
     required this.description,
-    required this.update,
   }) : super(key: key);
 
   @override
@@ -43,77 +42,86 @@ class RouteEventDialog extends StatefulWidget {
 class _RouteEventDialogState extends State<RouteEventDialog> {
   @override
   Widget build(BuildContext context) {
-    final evt = widget.route.events[widget.eventIndex];
+    final evt = widget.parent.events[widget.eventIndex];
     return SimpleDialog(
       title: Text(widget.description),
       children: [
         RouteEventSettings(
           model: widget.model,
-          routeId: widget.route.id,
+          parent: widget.parent.asRouteEventParent,
           eventIndex: widget.eventIndex,
           update: (editor) async {
-            await widget.update((update) {
-              editor(update.events[widget.eventIndex]);
+            await widget.parent.update(widget.model, (update) {
+              editor(update[widget.eventIndex]);
             });
             // Rebuild dialog content
             setState(() {});
           },
           removeBehavior: (index) async {
             await widget.model.removeRouteEventBehavior(
-                widget.route.id, evt.sensor.id, index);
+              widget.parent.asRouteEventParent,
+              evt.sensor.id,
+              index,
+            );
             // Rebuild dialog content
             setState(() {});
           },
           moveBehaviorUp: (index) async {
-            await widget.model
-                .moveRouteEventBehaviorUp(widget.route.id, evt.sensor.id, index);
+            await widget.model.moveRouteEventBehaviorUp(
+              widget.parent.asRouteEventParent,
+              evt.sensor.id,
+              index,
+            );
             setState(() {});
           },
           moveBehaviorDown: (index) async {
             await widget.model.moveRouteEventBehaviorDown(
-                widget.route.id, evt.sensor.id, index);
+              widget.parent.asRouteEventParent,
+              evt.sensor.id,
+              index,
+            );
             setState(() {});
           },
         ),
-        Row(children: [
-          TextButton(
-            child: const Text("Add..."),
-            onPressed: () async {
-              await widget.model
-                  .addRouteEventBehavior(widget.route.id, evt.sensor.id);
-              // Rebuild dialog content
-              setState(() {});
-            },
-          ),
-          TextButton(
-            child: const Text("Add Enter"),
-            onPressed: () async {
-              final r = await widget.model
-                  .addRouteEventBehavior(widget.route.id, evt.sensor.id);
-              final updatedEvt =
-                  r.events.firstWhere((x) => x.sensor.id == evt.sensor.id);
-              updatedEvt.behaviors.last.stateBehavior =
-                  RouteStateBehavior.RSB_ENTER;
-              await widget.model.updateRoute(r);
-              // Rebuild dialog content
-              setState(() {});
-            },
-          ),
-          TextButton(
-            child: const Text("Add Reached"),
-            onPressed: () async {
-              final r = await widget.model
-                  .addRouteEventBehavior(widget.route.id, evt.sensor.id);
-              final updatedEvt =
-                  r.events.firstWhere((x) => x.sensor.id == evt.sensor.id);
-              updatedEvt.behaviors.last.stateBehavior =
-                  RouteStateBehavior.RSB_REACHED;
-              await widget.model.updateRoute(r);
-              // Rebuild dialog content
-              setState(() {});
-            },
-          ),
-        ]),
+        Row(
+          children: [
+            TextButton(
+              child: const Text("Add..."),
+              onPressed: () async {
+                await widget.model.addRouteEventBehavior(
+                  widget.parent.asRouteEventParent,
+                  evt.sensor.id,
+                );
+                // Rebuild dialog content
+                setState(() {});
+              },
+            ),
+            TextButton(
+              child: const Text("Add Enter"),
+              onPressed: () async {
+                await widget.model.addRouteEventBehaviorWithStateBehavior(
+                  widget.parent.asRouteEventParent,
+                  evt.sensor.id,
+                  RouteStateBehavior.RSB_ENTER,
+                );
+                // Rebuild dialog content
+                setState(() {});
+              },
+            ),
+            TextButton(
+              child: const Text("Add Reached"),
+              onPressed: () async {
+                await widget.model.addRouteEventBehaviorWithStateBehavior(
+                  widget.parent.asRouteEventParent,
+                  evt.sensor.id,
+                  RouteStateBehavior.RSB_REACHED,
+                );
+                // Rebuild dialog content
+                setState(() {});
+              },
+            ),
+          ],
+        ),
       ],
     );
   }

@@ -155,21 +155,21 @@ service ModelService {
   // Removes an output with given output ID.
   rpc RemoveRouteOutput(RemoveRouteOutputRequest) returns (Route);
   // Adds an event to the given route
-  rpc AddRouteEvent(AddRouteEventRequest) returns (Route);
+  rpc AddRouteEvent(AddRouteEventRequest) returns (UpdatedRouteEventParent);
   // Move the event for given sensor ID up by 1 entry
-  rpc MoveRouteEventUp(MoveRouteEventRequest) returns (Route);
+  rpc MoveRouteEventUp(MoveRouteEventRequest) returns (UpdatedRouteEventParent);
   // Move the event for given sensor ID down by 1 entry
-  rpc MoveRouteEventDown(MoveRouteEventRequest) returns (Route);
+  rpc MoveRouteEventDown(MoveRouteEventRequest) returns (UpdatedRouteEventParent);
   // Remove an event from the given route
-  rpc RemoveRouteEvent(RemoveRouteEventRequest) returns (Route);
+  rpc RemoveRouteEvent(RemoveRouteEventRequest) returns (UpdatedRouteEventParent);
   // Adds a behavior to an event in the given route
-  rpc AddRouteEventBehavior(AddRouteEventBehaviorRequest) returns (Route);
+  rpc AddRouteEventBehavior(AddRouteEventBehaviorRequest) returns (UpdatedRouteEventParent);
   // Remove a behavior from an event in the given route
-  rpc RemoveRouteEventBehavior(RemoveRouteEventBehaviorRequest) returns (Route);
+  rpc RemoveRouteEventBehavior(RemoveRouteEventBehaviorRequest) returns (UpdatedRouteEventParent);
   // Move the behavior at given index up by 1 entry in the given route event
-  rpc MoveRouteEventBehaviorUp(MoveRouteEventBehaviorRequest) returns (Route);
+  rpc MoveRouteEventBehaviorUp(MoveRouteEventBehaviorRequest) returns (UpdatedRouteEventParent);
   // Move the behavior at given index down by 1 entry in the given route event
-  rpc MoveRouteEventBehaviorDown(MoveRouteEventBehaviorRequest) returns (Route);
+  rpc MoveRouteEventBehaviorDown(MoveRouteEventBehaviorRequest) returns (UpdatedRouteEventParent);
 
   // Adds a rail point to the end of the rail point list of the given route
   rpc AddRouteRailPoint(AddRouteRailPointRequest) returns (Route);
@@ -335,50 +335,71 @@ message RemoveRouteOutputRequest {
   string output_id = 2;
 }
 
+// Identifies the parent of a route event.
+// Either route_id is set or block_id and block_side is set.
+message RouteEventParent {
+    // ID of the route to add an event to
+    string route_id = 1;
+
+    // ID of the block to add an event to
+    string block_id = 11;
+    // Size of the block to add an event to
+    BlockSide block_side = 12;
+}
+
+// Contains entities updated after updating a route event.
+// Either route or block is set.
+message UpdatedRouteEventParent {
+    // Route that was updated
+    Route route = 1;
+    // Block that was updated
+    Block block = 11;
+}
+
 message AddRouteEventRequest {
-  // ID of the route to add an event to
-  string route_id = 1;
-  // ID of sensor to add event for
-  string sensor_id = 2;
+    // Parent to add an event to
+    RouteEventParent parent = 1;
+    // ID of sensor to add event for
+    string sensor_id = 2;
 }
 
 message MoveRouteEventRequest {
-  // ID of the route to move an event from
-  string route_id = 1;
-  // ID of sensor to move event for
-  string sensor_id = 2;
+    // Parent to move an event from
+    RouteEventParent parent = 1;
+    // ID of sensor to move event for
+    string sensor_id = 2;
 }
 
 message RemoveRouteEventRequest {
-  // ID of the route to remove an event from
-  string route_id = 1;
-  // ID of sensor to remove event for
-  string sensor_id = 2;
+    // Parent to remove an event from
+    RouteEventParent parent = 1;
+    // ID of sensor to remove event for
+    string sensor_id = 2;
 }
 
 message AddRouteEventBehaviorRequest {
-  // ID of the route to add an event to
-  string route_id = 1;
-  // ID of sensor to add a behavior for
-  string sensor_id = 2;
+    // Parent to add an event behavior to
+    RouteEventParent parent = 1;
+    // ID of sensor to add a behavior for
+    string sensor_id = 2;
 }
 
 message RemoveRouteEventBehaviorRequest {
-  // ID of the route to remove an event from
-  string route_id = 1;
-  // ID of sensor to remove behavior for
-  string sensor_id = 2;
-  // Index of the behavior to removed
-  int32 index = 3;
+    // Parent to remove an event behavior from
+    RouteEventParent parent = 1;
+    // ID of sensor to remove behavior for
+    string sensor_id = 2;
+    // Index of the behavior to removed
+    int32 index = 3;
 }
 
 message MoveRouteEventBehaviorRequest {
-  // ID of the route to remove an event from
-  string route_id = 1;
-  // ID of sensor to remove behavior for
-  string sensor_id = 2;
-  // Index of the behavior to removed
-  int32 index = 3;
+    // Parent to move an event behavior in
+    RouteEventParent parent = 1;
+    // ID of sensor to remove behavior for
+    string sensor_id = 2;
+    // Index of the behavior to removed
+    int32 index = 3;
 }
 
 message AddRouteRailPointRequest {

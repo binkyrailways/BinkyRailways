@@ -1,0 +1,112 @@
+substitutions:
+  i2c_address: "0x34" # Default 0x34, or 0x35 if IO1 is pulled down
+  device_name: "binky_car_sensor"
+
+# Read Car Sensors from Register 0x10 (8 binary sensors extracted from bitmask)
+sensor:
+  - platform: custom
+    lambda: |-
+      class BinkySensorReader : public PollingComponent, public Sensor {
+       public:
+        i2c::I2CDevice *device;
+        uint8_t bit_index;
+
+        BinkySensorReader(i2c::I2CDevice *dev, uint8_t bit) : PollingComponent(50), device(dev), bit_index(bit) {}
+
+        void update() override {
+          uint8_t val = 0;
+          if (this->device->read_register(0x10, &val, 1) != i2c::ERROR_OK) {
+            this->publish_state(0);
+            return;
+          }
+          bool active = (val & (1 << bit_index)) != 0;
+          this->publish_state(active ? 1.0 : 0.0);
+        }
+      };
+
+      auto dev = new i2c::I2CDevice();
+      dev->set_i2c_address(${i2c_address});
+      App.register_component(dev);
+
+      return {
+        new BinkySensorReader(dev, 0),
+        new BinkySensorReader(dev, 1),
+        new BinkySensorReader(dev, 2),
+        new BinkySensorReader(dev, 3),
+        new BinkySensorReader(dev, 4),
+        new BinkySensorReader(dev, 5),
+        new BinkySensorReader(dev, 6),
+        new BinkySensorReader(dev, 7)
+      };
+    sensors:
+      - name: "${device_name} Sensor 0"
+      - name: "${device_name} Sensor 1"
+      - name: "${device_name} Sensor 2"
+      - name: "${device_name} Sensor 3"
+      - name: "${device_name} Sensor 4"
+      - name: "${device_name} Sensor 5"
+      - name: "${device_name} Sensor 6"
+      - name: "${device_name} Sensor 7"
+
+# PWM Outputs writing to Registers 0x30 .. 0x37
+output:
+  - platform: custom
+    type: float
+    outputs:
+      - id: ${device_name}_pwm_0
+        lambda: |-
+          class BinkyPWMOutput : public FloatOutput, public i2c::I2CDevice {
+           public:
+            uint8_t reg;
+            BinkyPWMOutput(uint8_t reg_addr) : reg(reg_addr) {}
+            void write_state(float state) override {
+              uint8_t val = (uint8_t)(state * 255.0f);
+              this->write_register(reg, &val, 1);
+            }
+          };
+          auto out = new BinkyPWMOutput(0x30);
+          out->set_i2c_address(${i2c_address});
+          App.register_component(out);
+          return {out};
+      - id: ${device_name}_pwm_1
+        lambda: |-
+          auto out = new BinkyPWMOutput(0x31);
+          out->set_i2c_address(${i2c_address});
+          App.register_component(out);
+          return {out};
+      - id: ${device_name}_pwm_2
+        lambda: |-
+          auto out = new BinkyPWMOutput(0x32);
+          out->set_i2c_address(${i2c_address});
+          App.register_component(out);
+          return {out};
+      - id: ${device_name}_pwm_3
+        lambda: |-
+          auto out = new BinkyPWMOutput(0x33);
+          out->set_i2c_address(${i2c_address});
+          App.register_component(out);
+          return {out};
+      - id: ${device_name}_pwm_4
+        lambda: |-
+          auto out = new BinkyPWMOutput(0x34);
+          out->set_i2c_address(${i2c_address});
+          App.register_component(out);
+          return {out};
+      - id: ${device_name}_pwm_5
+        lambda: |-
+          auto out = new BinkyPWMOutput(0x35);
+          out->set_i2c_address(${i2c_address});
+          App.register_component(out);
+          return {out};
+      - id: ${device_name}_pwm_6
+        lambda: |-
+          auto out = new BinkyPWMOutput(0x36);
+          out->set_i2c_address(${i2c_address});
+          App.register_component(out);
+          return {out};
+      - id: ${device_name}_pwm_7
+        lambda: |-
+          auto out = new BinkyPWMOutput(0x37);
+          out->set_i2c_address(${i2c_address});
+          App.register_component(out);
+          return {out};

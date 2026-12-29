@@ -21,11 +21,12 @@ import (
 	"context"
 
 	api "github.com/binkyrailways/BinkyRailways/pkg/api/v1"
+	"github.com/binkyrailways/BinkyRailways/pkg/core/model"
 )
 
 // Gets a block by ID.
-func (s *service) GetBlock(ctx context.Context, req *api.IDRequest) (*api.Block, error) {
-	moduleID, blockID, err := api.SplitParentChildID(req.GetId())
+func (s *service) getBlock(ctx context.Context, id string) (model.Block, error) {
+	moduleID, blockID, err := api.SplitParentChildID(id)
 	if err != nil {
 		return nil, err
 	}
@@ -36,6 +37,15 @@ func (s *service) GetBlock(ctx context.Context, req *api.IDRequest) (*api.Block,
 	block, ok := mod.GetBlocks().Get(blockID)
 	if !ok {
 		return nil, api.NotFound("%s", blockID)
+	}
+	return block, nil
+}
+
+// Gets a block by ID.
+func (s *service) GetBlock(ctx context.Context, req *api.IDRequest) (*api.Block, error) {
+	block, err := s.getBlock(ctx, req.GetId())
+	if err != nil {
+		return nil, err
 	}
 	var result api.Block
 	if err := result.FromModel(ctx, block); err != nil {

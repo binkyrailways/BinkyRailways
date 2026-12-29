@@ -65,6 +65,11 @@ type Block interface {
 	GetBlockGroup() BlockGroup
 	SetBlockGroup(value BlockGroup) error
 
+	// Set of events that change the state of all routes ending in the front side of this block and it's running locs.
+	GetRoutesToFrontSideEvents() RouteEventSet
+	// Set of events that change the state of all routes ending in the back side of this block and it's running locs.
+	GetRoutesToBackSideEvents() RouteEventSet
+
 	// Ensure implementation implements Block
 	ImplementsBlock()
 }

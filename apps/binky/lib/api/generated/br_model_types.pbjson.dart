@@ -493,11 +493,13 @@ const Block$json = const {
     const {'1': 'change_direction_reversing_locs', '3': 16, '4': 1, '5': 8, '10': 'changeDirectionReversingLocs'},
     const {'1': 'is_station', '3': 18, '4': 1, '5': 8, '10': 'isStation'},
     const {'1': 'block_group', '3': 19, '4': 1, '5': 11, '6': '.binkyrailways.v1.BlockGroupRef', '10': 'blockGroup'},
+    const {'1': 'routes_to_front_side_events', '3': 20, '4': 3, '5': 11, '6': '.binkyrailways.v1.RouteEvent', '10': 'routesToFrontSideEvents'},
+    const {'1': 'routes_to_back_side_events', '3': 21, '4': 3, '5': 11, '6': '.binkyrailways.v1.RouteEvent', '10': 'routesToBackSideEvents'},
   ],
 };
 
 /// Descriptor for `Block`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List blockDescriptor = $convert.base64Decode('CgVCbG9jaxIOCgJpZBgBIAEoCVICaWQSIAoLZGVzY3JpcHRpb24YAiABKAlSC2Rlc2NyaXB0aW9uEhsKCW1vZHVsZV9pZBgDIAEoCVIIbW9kdWxlSWQSNgoIcG9zaXRpb24YBCABKAsyGi5iaW5reXJhaWx3YXlzLnYxLlBvc2l0aW9uUghwb3NpdGlvbhIpChB3YWl0X3Byb2JhYmlsaXR5GAogASgFUg93YWl0UHJvYmFiaWxpdHkSKgoRbWluaW11bV93YWl0X3RpbWUYCyABKAVSD21pbmltdW1XYWl0VGltZRIqChFtYXhpbXVtX3dhaXRfdGltZRgMIAEoBVIPbWF4aW11bVdhaXRUaW1lEikKEHdhaXRfcGVybWlzc2lvbnMYDSABKAlSD3dhaXRQZXJtaXNzaW9ucxIjCg1yZXZlcnNlX3NpZGVzGA4gASgIUgxyZXZlcnNlU2lkZXMSTAoQY2hhbmdlX2RpcmVjdGlvbhgPIAEoDjIhLmJpbmt5cmFpbHdheXMudjEuQ2hhbmdlRGlyZWN0aW9uUg9jaGFuZ2VEaXJlY3Rpb24SRQofY2hhbmdlX2RpcmVjdGlvbl9yZXZlcnNpbmdfbG9jcxgQIAEoCFIcY2hhbmdlRGlyZWN0aW9uUmV2ZXJzaW5nTG9jcxIdCgppc19zdGF0aW9uGBIgASgIUglpc1N0YXRpb24SQAoLYmxvY2tfZ3JvdXAYEyABKAsyHy5iaW5reXJhaWx3YXlzLnYxLkJsb2NrR3JvdXBSZWZSCmJsb2NrR3JvdXA=');
+final $typed_data.Uint8List blockDescriptor = $convert.base64Decode('CgVCbG9jaxIOCgJpZBgBIAEoCVICaWQSIAoLZGVzY3JpcHRpb24YAiABKAlSC2Rlc2NyaXB0aW9uEhsKCW1vZHVsZV9pZBgDIAEoCVIIbW9kdWxlSWQSNgoIcG9zaXRpb24YBCABKAsyGi5iaW5reXJhaWx3YXlzLnYxLlBvc2l0aW9uUghwb3NpdGlvbhIpChB3YWl0X3Byb2JhYmlsaXR5GAogASgFUg93YWl0UHJvYmFiaWxpdHkSKgoRbWluaW11bV93YWl0X3RpbWUYCyABKAVSD21pbmltdW1XYWl0VGltZRIqChFtYXhpbXVtX3dhaXRfdGltZRgMIAEoBVIPbWF4aW11bVdhaXRUaW1lEikKEHdhaXRfcGVybWlzc2lvbnMYDSABKAlSD3dhaXRQZXJtaXNzaW9ucxIjCg1yZXZlcnNlX3NpZGVzGA4gASgIUgxyZXZlcnNlU2lkZXMSTAoQY2hhbmdlX2RpcmVjdGlvbhgPIAEoDjIhLmJpbmt5cmFpbHdheXMudjEuQ2hhbmdlRGlyZWN0aW9uUg9jaGFuZ2VEaXJlY3Rpb24SRQofY2hhbmdlX2RpcmVjdGlvbl9yZXZlcnNpbmdfbG9jcxgQIAEoCFIcY2hhbmdlRGlyZWN0aW9uUmV2ZXJzaW5nTG9jcxIdCgppc19zdGF0aW9uGBIgASgIUglpc1N0YXRpb24SQAoLYmxvY2tfZ3JvdXAYEyABKAsyHy5iaW5reXJhaWx3YXlzLnYxLkJsb2NrR3JvdXBSZWZSCmJsb2NrR3JvdXASWgobcm91dGVzX3RvX2Zyb250X3NpZGVfZXZlbnRzGBQgAygLMhwuYmlua3lyYWlsd2F5cy52MS5Sb3V0ZUV2ZW50Uhdyb3V0ZXNUb0Zyb250U2lkZUV2ZW50cxJYChpyb3V0ZXNfdG9fYmFja19zaWRlX2V2ZW50cxgVIAMoCzIcLmJpbmt5cmFpbHdheXMudjEuUm91dGVFdmVudFIWcm91dGVzVG9CYWNrU2lkZUV2ZW50cw==');
 @$core.Deprecated('Use blockRefDescriptor instead')
 const BlockRef$json = const {
   '1': 'BlockRef',

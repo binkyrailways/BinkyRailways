@@ -175,74 +175,97 @@ const RemoveRouteOutputRequest$json = const {
 
 /// Descriptor for `RemoveRouteOutputRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List removeRouteOutputRequestDescriptor = $convert.base64Decode('ChhSZW1vdmVSb3V0ZU91dHB1dFJlcXVlc3QSGQoIcm91dGVfaWQYASABKAlSB3JvdXRlSWQSGwoJb3V0cHV0X2lkGAIgASgJUghvdXRwdXRJZA==');
+@$core.Deprecated('Use routeEventParentDescriptor instead')
+const RouteEventParent$json = const {
+  '1': 'RouteEventParent',
+  '2': const [
+    const {'1': 'route_id', '3': 1, '4': 1, '5': 9, '10': 'routeId'},
+    const {'1': 'block_id', '3': 11, '4': 1, '5': 9, '10': 'blockId'},
+    const {'1': 'block_side', '3': 12, '4': 1, '5': 14, '6': '.binkyrailways.v1.BlockSide', '10': 'blockSide'},
+  ],
+};
+
+/// Descriptor for `RouteEventParent`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List routeEventParentDescriptor = $convert.base64Decode('ChBSb3V0ZUV2ZW50UGFyZW50EhkKCHJvdXRlX2lkGAEgASgJUgdyb3V0ZUlkEhkKCGJsb2NrX2lkGAsgASgJUgdibG9ja0lkEjoKCmJsb2NrX3NpZGUYDCABKA4yGy5iaW5reXJhaWx3YXlzLnYxLkJsb2NrU2lkZVIJYmxvY2tTaWRl');
+@$core.Deprecated('Use updatedRouteEventParentDescriptor instead')
+const UpdatedRouteEventParent$json = const {
+  '1': 'UpdatedRouteEventParent',
+  '2': const [
+    const {'1': 'route', '3': 1, '4': 1, '5': 11, '6': '.binkyrailways.v1.Route', '10': 'route'},
+    const {'1': 'block', '3': 11, '4': 1, '5': 11, '6': '.binkyrailways.v1.Block', '10': 'block'},
+  ],
+};
+
+/// Descriptor for `UpdatedRouteEventParent`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List updatedRouteEventParentDescriptor = $convert.base64Decode('ChdVcGRhdGVkUm91dGVFdmVudFBhcmVudBItCgVyb3V0ZRgBIAEoCzIXLmJpbmt5cmFpbHdheXMudjEuUm91dGVSBXJvdXRlEi0KBWJsb2NrGAsgASgLMhcuYmlua3lyYWlsd2F5cy52MS5CbG9ja1IFYmxvY2s=');
 @$core.Deprecated('Use addRouteEventRequestDescriptor instead')
 const AddRouteEventRequest$json = const {
   '1': 'AddRouteEventRequest',
   '2': const [
-    const {'1': 'route_id', '3': 1, '4': 1, '5': 9, '10': 'routeId'},
+    const {'1': 'parent', '3': 1, '4': 1, '5': 11, '6': '.binkyrailways.v1.RouteEventParent', '10': 'parent'},
     const {'1': 'sensor_id', '3': 2, '4': 1, '5': 9, '10': 'sensorId'},
   ],
 };
 
 /// Descriptor for `AddRouteEventRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List addRouteEventRequestDescriptor = $convert.base64Decode('ChRBZGRSb3V0ZUV2ZW50UmVxdWVzdBIZCghyb3V0ZV9pZBgBIAEoCVIHcm91dGVJZBIbCglzZW5zb3JfaWQYAiABKAlSCHNlbnNvcklk');
+final $typed_data.Uint8List addRouteEventRequestDescriptor = $convert.base64Decode('ChRBZGRSb3V0ZUV2ZW50UmVxdWVzdBI6CgZwYXJlbnQYASABKAsyIi5iaW5reXJhaWx3YXlzLnYxLlJvdXRlRXZlbnRQYXJlbnRSBnBhcmVudBIbCglzZW5zb3JfaWQYAiABKAlSCHNlbnNvcklk');
 @$core.Deprecated('Use moveRouteEventRequestDescriptor instead')
 const MoveRouteEventRequest$json = const {
   '1': 'MoveRouteEventRequest',
   '2': const [
-    const {'1': 'route_id', '3': 1, '4': 1, '5': 9, '10': 'routeId'},
+    const {'1': 'parent', '3': 1, '4': 1, '5': 11, '6': '.binkyrailways.v1.RouteEventParent', '10': 'parent'},
     const {'1': 'sensor_id', '3': 2, '4': 1, '5': 9, '10': 'sensorId'},
   ],
 };
 
 /// Descriptor for `MoveRouteEventRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List moveRouteEventRequestDescriptor = $convert.base64Decode('ChVNb3ZlUm91dGVFdmVudFJlcXVlc3QSGQoIcm91dGVfaWQYASABKAlSB3JvdXRlSWQSGwoJc2Vuc29yX2lkGAIgASgJUghzZW5zb3JJZA==');
+final $typed_data.Uint8List moveRouteEventRequestDescriptor = $convert.base64Decode('ChVNb3ZlUm91dGVFdmVudFJlcXVlc3QSOgoGcGFyZW50GAEgASgLMiIuYmlua3lyYWlsd2F5cy52MS5Sb3V0ZUV2ZW50UGFyZW50UgZwYXJlbnQSGwoJc2Vuc29yX2lkGAIgASgJUghzZW5zb3JJZA==');
 @$core.Deprecated('Use removeRouteEventRequestDescriptor instead')
 const RemoveRouteEventRequest$json = const {
   '1': 'RemoveRouteEventRequest',
   '2': const [
-    const {'1': 'route_id', '3': 1, '4': 1, '5': 9, '10': 'routeId'},
+    const {'1': 'parent', '3': 1, '4': 1, '5': 11, '6': '.binkyrailways.v1.RouteEventParent', '10': 'parent'},
     const {'1': 'sensor_id', '3': 2, '4': 1, '5': 9, '10': 'sensorId'},
   ],
 };
 
 /// Descriptor for `RemoveRouteEventRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List removeRouteEventRequestDescriptor = $convert.base64Decode('ChdSZW1vdmVSb3V0ZUV2ZW50UmVxdWVzdBIZCghyb3V0ZV9pZBgBIAEoCVIHcm91dGVJZBIbCglzZW5zb3JfaWQYAiABKAlSCHNlbnNvcklk');
+final $typed_data.Uint8List removeRouteEventRequestDescriptor = $convert.base64Decode('ChdSZW1vdmVSb3V0ZUV2ZW50UmVxdWVzdBI6CgZwYXJlbnQYASABKAsyIi5iaW5reXJhaWx3YXlzLnYxLlJvdXRlRXZlbnRQYXJlbnRSBnBhcmVudBIbCglzZW5zb3JfaWQYAiABKAlSCHNlbnNvcklk');
 @$core.Deprecated('Use addRouteEventBehaviorRequestDescriptor instead')
 const AddRouteEventBehaviorRequest$json = const {
   '1': 'AddRouteEventBehaviorRequest',
   '2': const [
-    const {'1': 'route_id', '3': 1, '4': 1, '5': 9, '10': 'routeId'},
+    const {'1': 'parent', '3': 1, '4': 1, '5': 11, '6': '.binkyrailways.v1.RouteEventParent', '10': 'parent'},
     const {'1': 'sensor_id', '3': 2, '4': 1, '5': 9, '10': 'sensorId'},
   ],
 };
 
 /// Descriptor for `AddRouteEventBehaviorRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List addRouteEventBehaviorRequestDescriptor = $convert.base64Decode('ChxBZGRSb3V0ZUV2ZW50QmVoYXZpb3JSZXF1ZXN0EhkKCHJvdXRlX2lkGAEgASgJUgdyb3V0ZUlkEhsKCXNlbnNvcl9pZBgCIAEoCVIIc2Vuc29ySWQ=');
+final $typed_data.Uint8List addRouteEventBehaviorRequestDescriptor = $convert.base64Decode('ChxBZGRSb3V0ZUV2ZW50QmVoYXZpb3JSZXF1ZXN0EjoKBnBhcmVudBgBIAEoCzIiLmJpbmt5cmFpbHdheXMudjEuUm91dGVFdmVudFBhcmVudFIGcGFyZW50EhsKCXNlbnNvcl9pZBgCIAEoCVIIc2Vuc29ySWQ=');
 @$core.Deprecated('Use removeRouteEventBehaviorRequestDescriptor instead')
 const RemoveRouteEventBehaviorRequest$json = const {
   '1': 'RemoveRouteEventBehaviorRequest',
   '2': const [
-    const {'1': 'route_id', '3': 1, '4': 1, '5': 9, '10': 'routeId'},
+    const {'1': 'parent', '3': 1, '4': 1, '5': 11, '6': '.binkyrailways.v1.RouteEventParent', '10': 'parent'},
     const {'1': 'sensor_id', '3': 2, '4': 1, '5': 9, '10': 'sensorId'},
     const {'1': 'index', '3': 3, '4': 1, '5': 5, '10': 'index'},
   ],
 };
 
 /// Descriptor for `RemoveRouteEventBehaviorRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List removeRouteEventBehaviorRequestDescriptor = $convert.base64Decode('Ch9SZW1vdmVSb3V0ZUV2ZW50QmVoYXZpb3JSZXF1ZXN0EhkKCHJvdXRlX2lkGAEgASgJUgdyb3V0ZUlkEhsKCXNlbnNvcl9pZBgCIAEoCVIIc2Vuc29ySWQSFAoFaW5kZXgYAyABKAVSBWluZGV4');
+final $typed_data.Uint8List removeRouteEventBehaviorRequestDescriptor = $convert.base64Decode('Ch9SZW1vdmVSb3V0ZUV2ZW50QmVoYXZpb3JSZXF1ZXN0EjoKBnBhcmVudBgBIAEoCzIiLmJpbmt5cmFpbHdheXMudjEuUm91dGVFdmVudFBhcmVudFIGcGFyZW50EhsKCXNlbnNvcl9pZBgCIAEoCVIIc2Vuc29ySWQSFAoFaW5kZXgYAyABKAVSBWluZGV4');
 @$core.Deprecated('Use moveRouteEventBehaviorRequestDescriptor instead')
 const MoveRouteEventBehaviorRequest$json = const {
   '1': 'MoveRouteEventBehaviorRequest',
   '2': const [
-    const {'1': 'route_id', '3': 1, '4': 1, '5': 9, '10': 'routeId'},
+    const {'1': 'parent', '3': 1, '4': 1, '5': 11, '6': '.binkyrailways.v1.RouteEventParent', '10': 'parent'},
     const {'1': 'sensor_id', '3': 2, '4': 1, '5': 9, '10': 'sensorId'},
     const {'1': 'index', '3': 3, '4': 1, '5': 5, '10': 'index'},
   ],
 };
 
 /// Descriptor for `MoveRouteEventBehaviorRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List moveRouteEventBehaviorRequestDescriptor = $convert.base64Decode('Ch1Nb3ZlUm91dGVFdmVudEJlaGF2aW9yUmVxdWVzdBIZCghyb3V0ZV9pZBgBIAEoCVIHcm91dGVJZBIbCglzZW5zb3JfaWQYAiABKAlSCHNlbnNvcklkEhQKBWluZGV4GAMgASgFUgVpbmRleA==');
+final $typed_data.Uint8List moveRouteEventBehaviorRequestDescriptor = $convert.base64Decode('Ch1Nb3ZlUm91dGVFdmVudEJlaGF2aW9yUmVxdWVzdBI6CgZwYXJlbnQYASABKAsyIi5iaW5reXJhaWx3YXlzLnYxLlJvdXRlRXZlbnRQYXJlbnRSBnBhcmVudBIbCglzZW5zb3JfaWQYAiABKAlSCHNlbnNvcklkEhQKBWluZGV4GAMgASgFUgVpbmRleA==');
 @$core.Deprecated('Use addRouteRailPointRequestDescriptor instead')
 const AddRouteRailPointRequest$json = const {
   '1': 'AddRouteRailPointRequest',

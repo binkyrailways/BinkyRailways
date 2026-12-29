@@ -1941,6 +1941,8 @@ class Block extends $pb.GeneratedMessage {
     ..aOB(16, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'changeDirectionReversingLocs')
     ..aOB(18, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'isStation')
     ..aOM<BlockGroupRef>(19, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'blockGroup', subBuilder: BlockGroupRef.create)
+    ..pc<RouteEvent>(20, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'routesToFrontSideEvents', $pb.PbFieldType.PM, subBuilder: RouteEvent.create)
+    ..pc<RouteEvent>(21, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'routesToBackSideEvents', $pb.PbFieldType.PM, subBuilder: RouteEvent.create)
     ..hasRequiredFields = false
   ;
 
@@ -1959,6 +1961,8 @@ class Block extends $pb.GeneratedMessage {
     $core.bool? changeDirectionReversingLocs,
     $core.bool? isStation,
     BlockGroupRef? blockGroup,
+    $core.Iterable<RouteEvent>? routesToFrontSideEvents,
+    $core.Iterable<RouteEvent>? routesToBackSideEvents,
   }) {
     final _result = create();
     if (id != null) {
@@ -1999,6 +2003,12 @@ class Block extends $pb.GeneratedMessage {
     }
     if (blockGroup != null) {
       _result.blockGroup = blockGroup;
+    }
+    if (routesToFrontSideEvents != null) {
+      _result.routesToFrontSideEvents.addAll(routesToFrontSideEvents);
+    }
+    if (routesToBackSideEvents != null) {
+      _result.routesToBackSideEvents.addAll(routesToBackSideEvents);
     }
     return _result;
   }
@@ -2143,6 +2153,12 @@ class Block extends $pb.GeneratedMessage {
   void clearBlockGroup() => clearField(19);
   @$pb.TagNumber(19)
   BlockGroupRef ensureBlockGroup() => $_ensure(12);
+
+  @$pb.TagNumber(20)
+  $core.List<RouteEvent> get routesToFrontSideEvents => $_getList(13);
+
+  @$pb.TagNumber(21)
+  $core.List<RouteEvent> get routesToBackSideEvents => $_getList(14);
 }
 
 class BlockRef extends $pb.GeneratedMessage {
