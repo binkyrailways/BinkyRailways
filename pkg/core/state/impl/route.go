@@ -155,7 +155,7 @@ func (r *route) TryPrepareForUse(ctx context.Context, ui state.UserInterface, ps
 	// Construct event states from routes to front side of block events
 	toBlock := r.to
 	toBlockEvents := toBlock.GetModel().GetRoutesToFrontSideEvents()
-	if r.getRoute().GetToBlockSide() == model.BlockSideBack {
+	if r.getRoute().GetToBlockSide().Invert() == model.BlockSideBack {
 		toBlockEvents = toBlock.GetModel().GetRoutesToBackSideEvents()
 	}
 	toBlockEvents.ForEach(func(evt model.RouteEvent) {
