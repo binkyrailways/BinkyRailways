@@ -18,16 +18,29 @@
 package esphome
 
 import (
+	_ "embed"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 
 	api "github.com/binkynet/BinkyNet/apis/v1"
 	"github.com/binkyrailways/BinkyRailways/pkg/core/model"
 )
 
+//go:embed binky_car_sensor_package.yaml
+var binkyCarSensorPackageYAML string
+
 // Create esphome yaml configuration files for all local workers.
 func BuildEsphomeConfigs(baseFolder string, cs model.BinkyNetCommandStation, lwSet model.BinkyNetLocalWorkerSet) error {
+	packagesDir := filepath.Join(baseFolder, "../packages")
+	if err := os.MkdirAll(packagesDir, 0755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(packagesDir, "binky_car_sensor_package.yaml"), []byte(binkyCarSensorPackageYAML), 0644); err != nil {
+		return err
+	}
 	var result error
 	lwSet.ForEach(func(lwModel model.BinkyNetLocalWorker) {
 		if lwModel.GetLocalWorkerType() != model.BinkynetLocalWorkerTypeEsphome {
@@ -232,6 +245,37 @@ func addDevice(fs *DeviceFileSet, devModel model.BinkyNetDevice) error {
 			deviceFile: f,
 			configurePin: func(pin *Pin) {
 				pin.PCF8574 = hub.Id
+			},
+		}
+	case api.DeviceTypeBinkyCarSensor:
+		deviceName := model.NormalizeName(string(devModel.GetDeviceID()))
+		f.setupI2C()
+		if f.Packages == nil {
+			f.Packages = make(map[string]any)
+		}
+		f.Packages[deviceName] = map[string]any{
+			"file": "../packages/binky_car_sensor_package.yaml",
+			"substitutions": map[string]string{
+				"i2c_address": devModel.GetAddress(),
+				"device_name": deviceName,
+			},
+		}
+		fs.platforms[devModel.GetDeviceID()] = &devicePlatform{
+			Platform:   "template",
+			deviceFile: f,
+			configureBinarySensor: func(bs *BinarySensor, pin model.BinkyNetDevicePin) {
+				bs.Platform = "template"
+				idx := pin.GetIndex() - 1
+				bs.Lambda = yamlLambda(fmt.Sprintf("return id(%s_sensor_%d).state > 0.5;", deviceName, idx))
+			},
+			configureOutput: func(o *Output) {
+				o.Platform = "template"
+				o.Type = "float"
+				o.WriteAction = []Action{
+					{
+						"lambda": yamlLambda(fmt.Sprintf("id(%s_pwm_%s).set_level(state);", deviceName, o.Channel)),
+					},
+				}
 			},
 		}
 	}

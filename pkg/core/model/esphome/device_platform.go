@@ -17,16 +17,25 @@
 
 package esphome
 
+import (
+	"github.com/binkyrailways/BinkyRailways/pkg/core/model"
+)
+
 // Helper to map binkynet device to esphome platform
 type devicePlatform struct {
-	Platform        string
-	deviceFile      *DeviceFile
-	configurePin    func(*Pin)
-	configureOutput func(*Output)
+	Platform              string
+	deviceFile            *DeviceFile
+	configurePin          func(*Pin)
+	configureOutput       func(*Output)
+	configureBinarySensor func(*BinarySensor, model.BinkyNetDevicePin)
 }
 
 // Configure the given esphome binary_sensor to use this device platform
-func (dp devicePlatform) ConfigureBinarySensor(sensor *BinarySensor) {
+func (dp devicePlatform) ConfigureBinarySensor(sensor *BinarySensor, pin model.BinkyNetDevicePin) {
+	if dp.configureBinarySensor != nil {
+		dp.configureBinarySensor(sensor, pin)
+		return
+	}
 	sensor.Platform = dp.Platform
 	if sensor.Pin != nil {
 		if dp.configurePin != nil {

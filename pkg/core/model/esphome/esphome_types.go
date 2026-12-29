@@ -194,6 +194,7 @@ type BinarySensor struct {
 	Pin       *Pin                   `yaml:"pin,omitempty"`
 	OnState   *Trigger               `yaml:"on_state,omitempty"`
 	Filters   []*BinarySensorFilters `yaml:"filters,omitempty"`
+	Lambda    any                    `yaml:"lambda,omitempty"`
 }
 
 type BinarySensorFilters struct {
@@ -223,9 +224,11 @@ type Switch struct {
 }
 
 type Output struct {
-	Component `yaml:",inline"`
-	Channel   string `yaml:"channel,omitempty"`
-	PCA9685Id string `yaml:"pca9685_id,omitempty"`
+	Component   `yaml:",inline"`
+	Channel     string   `yaml:"channel,omitempty"`
+	PCA9685Id   string   `yaml:"pca9685_id,omitempty"`
+	Type        string   `yaml:"type,omitempty"`
+	WriteAction []Action `yaml:"write_action,omitempty"`
 }
 
 type Servo struct {

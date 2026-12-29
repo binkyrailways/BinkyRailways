@@ -111,7 +111,7 @@ func (fs *DeviceFileSet) createBinarySensor(
 		}
 
 	}
-	platform.ConfigureBinarySensor(&sensor)
+	platform.ConfigureBinarySensor(&sensor, pin)
 
 	f := platform.deviceFile
 	f.BinarySensors = append(f.BinarySensors, sensor)
