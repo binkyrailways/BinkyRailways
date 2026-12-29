@@ -38,8 +38,8 @@ type comparableProperty[T comparable] struct {
 }
 
 // Configure the values of the property
-func (p *comparableProperty[T]) Configure(name string, subject state.Subject, validate func(T) T, dispatcher state.EventDispatcher, exclusive util.Exclusive) {
-	p.comparableActualProperty.Configure(p, name, subject, validate, dispatcher, exclusive)
+func (p *comparableProperty[T]) Configure(property state.ActualProperty, name string, subject state.Subject, validate func(T) T, dispatcher state.EventDispatcher, exclusive util.Exclusive) {
+	p.comparableActualProperty.Configure(property, name, subject, validate, dispatcher, exclusive)
 }
 
 func (p *comparableProperty[T]) IsConsistent(ctx context.Context) bool {
@@ -78,10 +78,18 @@ type boolProperty struct {
 	comparableProperty[bool]
 }
 
+func (p *boolProperty) Configure(name string, subject state.Subject, validate func(bool) bool, dispatcher state.EventDispatcher, exclusive util.Exclusive) {
+	p.comparableProperty.Configure(p, name, subject, validate, dispatcher, exclusive)
+}
+
 // intProperty contains the value of a property in a state object.
 // The value contains a requested value and an actual value.
 type intProperty struct {
 	comparableProperty[int]
+}
+
+func (p *intProperty) Configure(name string, subject state.Subject, validate func(int) int, dispatcher state.EventDispatcher, exclusive util.Exclusive) {
+	p.comparableProperty.Configure(p, name, subject, validate, dispatcher, exclusive)
 }
 
 // locDirectionProperty contains the value of a property in a state object.
@@ -90,8 +98,16 @@ type locDirectionProperty struct {
 	comparableProperty[state.LocDirection]
 }
 
-// locDirectionProperty contains the value of a property in a state object.
+func (p *locDirectionProperty) Configure(name string, subject state.Subject, validate func(state.LocDirection) state.LocDirection, dispatcher state.EventDispatcher, exclusive util.Exclusive) {
+	p.comparableProperty.Configure(p, name, subject, validate, dispatcher, exclusive)
+}
+
+// switchDirectionProperty contains the value of a property in a state object.
 // The value contains a requested value and an actual value.
 type switchDirectionProperty struct {
 	comparableProperty[model.SwitchDirection]
+}
+
+func (p *switchDirectionProperty) Configure(name string, subject state.Subject, validate func(model.SwitchDirection) model.SwitchDirection, dispatcher state.EventDispatcher, exclusive util.Exclusive) {
+	p.comparableProperty.Configure(p, name, subject, validate, dispatcher, exclusive)
 }

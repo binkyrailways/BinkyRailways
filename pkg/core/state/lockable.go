@@ -57,8 +57,8 @@ func IsLockedBy(ctx context.Context, l Lockable, loc Loc) bool {
 	return l.GetLockedBy(ctx) == loc
 }
 
-/// Validate that the given state is locked by the given loc.
-/// If not, throw an error.
+// / Validate that the given state is locked by the given loc.
+// / If not, throw an error.
 func AssertLockedBy(ctx context.Context, l Lockable, loc Loc) {
 	if current := l.GetLockedBy(ctx); current != loc {
 		if current == nil {

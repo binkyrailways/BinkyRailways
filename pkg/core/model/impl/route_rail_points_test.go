@@ -41,7 +41,7 @@ func TestRouteRailPoints(t *testing.T) {
 	err = r.GetRailPoints().Add(rp2)
 	assert.NoError(t, err)
 	assert.Equal(t, 2, r.GetRailPoints().GetCount())
-	
+
 	// Check order
 	p1, ok := r.GetRailPoints().Get(0)
 	assert.True(t, ok)

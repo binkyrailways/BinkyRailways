@@ -41,7 +41,7 @@ func (pe *positionedEntityFields) Initialize(defaultX, defaultY, defaultWidth, d
 	pe.Height = defaultHeight
 }
 
-/// The position or size of this entity has changed.
+// / The position or size of this entity has changed.
 func (pe *positionedEntityFields) PositionChanged() model.EventHandler {
 	return &pe.positionChanged
 }

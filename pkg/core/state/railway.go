@@ -20,9 +20,9 @@ package state
 import (
 	"context"
 
-	mqtt "github.com/mochi-mqtt/server/v2"
 	"github.com/binkyrailways/BinkyRailways/pkg/core/model"
 	"github.com/binkyrailways/BinkyRailways/pkg/core/util"
+	mqtt "github.com/mochi-mqtt/server/v2"
 )
 
 // Railway specifies the state of an entire railway.

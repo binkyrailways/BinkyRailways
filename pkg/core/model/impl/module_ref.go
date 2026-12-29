@@ -74,8 +74,8 @@ func (lr *moduleRef) Set(value model.Module, onModified func()) error {
 	return nil
 }
 
-/// Zoomfactor used in displaying the module (in percentage).
-/// <value>100 means 100%</value>
+// / Zoomfactor used in displaying the module (in percentage).
+// / <value>100 means 100%</value>
 func (lr *moduleRef) GetZoomFactor() int {
 	return refs.IntValue(lr.ZoomFactor, model.DefaultModuleRefZoomFactor)
 }

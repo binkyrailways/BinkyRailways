@@ -130,9 +130,9 @@ func (js *junctionWithStateSet) CopyTo(destination model.JunctionWithStateSet) e
 /// </summary>
 //void Add(IPassiveJunction item);
 
-/// <summary>
-/// Add the given item to this set
-/// </summary>
+// / <summary>
+// / Add the given item to this set
+// / </summary>
 func (js *junctionWithStateSet) AddSwitch(item model.Switch, direction model.SwitchDirection) error {
 	sws := newSwitchWithState()
 	sws.JunctionID = JunctionRef(item.GetID())

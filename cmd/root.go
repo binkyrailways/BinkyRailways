@@ -31,10 +31,10 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/sync/errgroup"
 
+	"github.com/binkynet/NetManager/service/manager"
 	"github.com/binkyrailways/BinkyRailways/pkg/core/util"
 	"github.com/binkyrailways/BinkyRailways/pkg/server"
 	"github.com/binkyrailways/BinkyRailways/pkg/service"
-	"github.com/binkynet/NetManager/service/manager"
 )
 
 var (
