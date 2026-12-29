@@ -1,1 +1,1 @@
-void reloadPage() {}
+bool reloadPage() => false;

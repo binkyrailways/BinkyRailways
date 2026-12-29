@@ -52,6 +52,7 @@ class _AppPageState extends State<AppPage> {
   String _lastFrontendBuild = "";
   String _lastProcessUUID = "";
   Timer? _updateTimer;
+  bool _updatingServerState = false;
   final TextEditingController _host = TextEditingController();
 
   @override
@@ -134,28 +135,54 @@ class _AppPageState extends State<AppPage> {
   // Trigger an update of app info & railway entry.
   void _updateServerState(
       AppModel appModel, ModelModel modelModel, StateModel stateModel) async {
-    // Load app info
-    final info = await appModel.updateAppInfo();
-    if (info != null) {
-      final frontendBuild = info.frontendBuild;
-      final processUUID = info.processUuid;
-      if ((frontendBuild != _lastFrontendBuild) ||
-          (processUUID != _lastProcessUUID)) {
-        if ((_lastFrontendBuild.isEmpty) && (_lastProcessUUID.isEmpty)) {
-          // First time we see a frontend version. Save it.
-          setState(() {
+    if (_updatingServerState) {
+      return;
+    }
+    _updatingServerState = true;
+    try {
+      // Load app info
+      final info = await appModel.updateAppInfo();
+      if (info != null) {
+        final frontendBuild = info.frontendBuild;
+        final processUUID = info.processUuid;
+        if ((frontendBuild != _lastFrontendBuild) ||
+            (processUUID != _lastProcessUUID)) {
+          if ((_lastFrontendBuild.isEmpty) && (_lastProcessUUID.isEmpty)) {
+            // First time we see a frontend version. Save it.
+            if (mounted) {
+              setState(() {
+                _lastFrontendBuild = frontendBuild;
+                _lastProcessUUID = processUUID;
+              });
+            } else {
+              _lastFrontendBuild = frontendBuild;
+              _lastProcessUUID = processUUID;
+            }
+          } else {
+            // Frontend version changed, reload window
             _lastFrontendBuild = frontendBuild;
             _lastProcessUUID = processUUID;
-          });
-        } else {
-          // Frontend version changed, reload window
-          stateModel.reset();
-          reloadPage();
-          return;
+            stateModel.reset();
+            if (!reloadPage()) {
+              // Non-web platforms cannot reload the page, refresh in place.
+              try {
+                await modelModel.reloadAll();
+              } catch (err) {
+                print(err);
+              }
+            }
+            return;
+          }
+        }
+        // Load railway entry
+        try {
+          await modelModel.updateRailwayEntry();
+        } catch (err) {
+          print(err);
         }
       }
-      // Load railway entry
-      modelModel.updateRailwayEntry();
+    } finally {
+      _updatingServerState = false;
     }
   }
 

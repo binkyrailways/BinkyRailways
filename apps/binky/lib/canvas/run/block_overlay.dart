@@ -45,7 +45,8 @@ class _BlockOverlayState extends State<BlockOverlay> {
         future: getLocs(widget.stateModel),
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
-            return const Text("Loading...");
+            return Text(
+                snapshot.hasError ? "Failed to load locs" : "Loading...");
           }
           final allLocs = snapshot.data!;
           final locs = allLocs.where((l) => l.last.isEnabled).toList();

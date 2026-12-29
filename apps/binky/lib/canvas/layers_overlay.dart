@@ -45,7 +45,8 @@ class _LayersOverlayState extends State<LayersOverlay> {
         future: widget.buildLayers(),
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
-            return const Text("Loading...");
+            return Text(
+                snapshot.hasError ? "Failed to load layers" : "Loading...");
           }
           final layers = snapshot.data!;
           final lv = ListView.builder(

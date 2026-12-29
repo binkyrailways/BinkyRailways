@@ -16,13 +16,19 @@
 //
 //
 
+import 'dart:async';
+
 import '../api.dart';
 import 'package:flutter/material.dart';
-import 'package:retry/retry.dart';
 
 class StateModel extends ChangeNotifier {
   RailwayState? _railwayState;
   bool _fetchingChanges = false;
+  int _railwayStateGeneration = 0;
+  int _stateChangesGeneration = 0;
+  Future<RailwayState>? _railwayStateFetch;
+  StreamIterator<StateChange>? _stateChangesIterator;
+  late final void Function() _apiReloadListener = _onAPIClientReload;
   final HolderMap<CommandStationState> _commandStations = HolderMap();
   final HolderMap<LocState> _locs = HolderMap();
   final HolderMap<BlockState> _blocks = HolderMap();
@@ -33,10 +39,35 @@ class StateModel extends ChangeNotifier {
   final HolderMap<SensorState> _sensors = HolderMap();
   final HolderMap<SignalState> _signals = HolderMap();
 
-  StateModel();
+  StateModel() {
+    APIClient.addReloadListener(_apiReloadListener);
+  }
+
+  @override
+  void dispose() {
+    APIClient.removeReloadListener(_apiReloadListener);
+    _cancelStateChanges();
+    super.dispose();
+  }
+
+  void _onAPIClientReload() {
+    reset();
+    scheduleMicrotask(_reloadStateAfterAPIClientChange);
+  }
+
+  Future<void> _reloadStateAfterAPIClientChange() async {
+    try {
+      await getRailwayState();
+    } catch (err) {
+      print(err);
+    }
+  }
 
   void reset() {
+    _railwayStateGeneration++;
+    _railwayStateFetch = null;
     _railwayState = null;
+    _cancelStateChanges();
     _commandStations.clear();
     _locs.clear();
     _blocks.clear();
@@ -46,6 +77,7 @@ class StateModel extends ChangeNotifier {
     _routes.clear();
     _sensors.clear();
     _signals.clear();
+    notifyListeners();
   }
 
   // Is a railway already loaded?
@@ -57,20 +89,39 @@ class StateModel extends ChangeNotifier {
   // Get the last known railway state.
   // Fetch if needed.
   Future<RailwayState> getRailwayState() async {
-    if (_railwayState == null) {
-      var stateClient = APIClient().stateClient();
-      _railwayState = await stateClient.getRailwayState(Empty());
-      final rwState = _railwayState;
-      if (rwState != null) {
-        if (rwState.isRunModeEnabled) {
-          await _ensureFetchingChanges();
-        } else {
-          _fetchingChanges = false;
-        }
+    final cached = _railwayState;
+    if (cached != null) {
+      return cached;
+    }
+    final inFlight = _railwayStateFetch;
+    if (inFlight != null) {
+      return inFlight;
+    }
+    final future = _fetchRailwayState();
+    _railwayStateFetch = future;
+    try {
+      return await future;
+    } finally {
+      if (identical(_railwayStateFetch, future)) {
+        _railwayStateFetch = null;
+      }
+    }
+  }
+
+  Future<RailwayState> _fetchRailwayState() async {
+    final generation = _railwayStateGeneration;
+    final stateClient = APIClient().stateClient();
+    final rwState = await stateClient.getRailwayState(Empty());
+    if (generation == _railwayStateGeneration) {
+      _railwayState = rwState;
+      if (rwState.isRunModeEnabled) {
+        await _ensureFetchingChanges();
+      } else {
+        _cancelStateChanges();
       }
       notifyListeners();
     }
-    return _railwayState!;
+    return rwState;
   }
 
   Future<DiscoverHardwareResponse> discoverHardware(
@@ -96,6 +147,10 @@ class StateModel extends ChangeNotifier {
         (current.isVirtualAutorunEnabled == autoRun)) {
       // We're done
       return current;
+    }
+    if (!current.isRunModeEnabled) {
+      _cancelStateChanges();
+      _invalidateStateHashes();
     }
     // Enable run mode
     var stateClient = APIClient().stateClient();
@@ -132,8 +187,33 @@ class StateModel extends ChangeNotifier {
     if (!_fetchingChanges) {
       _fetchingChanges = true;
       // Now wait for all changes
-      _getStateChanges();
+      unawaited(_getStateChanges());
     }
+  }
+
+  // Cancel the active state change stream (if any).
+  void _cancelStateChanges() {
+    _stateChangesGeneration++;
+    final iterator = _stateChangesIterator;
+    _stateChangesIterator = null;
+    if (iterator != null) {
+      unawaited(iterator.cancel().then((_) {}, onError: (_) {}));
+    }
+    _fetchingChanges = false;
+  }
+
+  // Force the server to resend all state entities, updating existing holders
+  // in place so canvas components keep seeing changes.
+  void _invalidateStateHashes() {
+    _commandStations.invalidateHashes();
+    _locs.invalidateHashes();
+    _blocks.invalidateHashes();
+    _blockGroups.invalidateHashes();
+    _junctions.invalidateHashes();
+    _outputs.invalidateHashes();
+    _routes.invalidateHashes();
+    _sensors.invalidateHashes();
+    _signals.invalidateHashes();
   }
 
   // Disable run mode
@@ -146,8 +226,8 @@ class StateModel extends ChangeNotifier {
     // Disable run mode
     var stateClient = APIClient().stateClient();
     final result = await stateClient.disableRunMode(Empty());
+    _cancelStateChanges();
     _railwayState = result;
-    _fetchingChanges = false;
     notifyListeners();
     return result;
   }
@@ -304,13 +384,17 @@ class StateModel extends ChangeNotifier {
   }
 
   Future<Holder<T>> _getState<T>(String id, HolderMap<T> state) async {
-    return retry(() {
+    final deadline = DateTime.now().add(const Duration(seconds: 2));
+    while (true) {
       final result = state.get(id);
-      if (result == null) {
+      if (result != null) {
+        return result;
+      }
+      if (DateTime.now().isAfter(deadline)) {
         throw Exception("${T.toString()} not found");
       }
-      return result;
-    });
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
   }
 
   Holder<T>? _getCachedState<T>(String id, HolderMap<T> state) {
@@ -363,93 +447,164 @@ class StateModel extends ChangeNotifier {
   Future<Holder<SignalState>> getSignalState(String id) async =>
       _getState(id, _signals);
 
-  // Collect state changes from the server, until the
+  // Collect state changes from the server, until run mode is disabled.
   Future<void> _getStateChanges() async {
-    // Clear current state
-    _commandStations.clear();
-    _locs.clear();
-    _blocks.clear();
-    _blockGroups.clear();
-    _junctions.clear();
-    _outputs.clear();
-    _routes.clear();
-    _sensors.clear();
-    _signals.clear();
-    // Keep fetching changes until run mode is disabled
-    final stateClient = APIClient().stateClient();
+    final generation = _stateChangesGeneration;
     var railwayHashKey = "";
     var railwayHashValue = "";
-    while (_railwayState?.isRunModeEnabled ?? false) {
-      // Request state changes
-      try {
-        // Collect all known hashes
-        final Map<String, String> hashes = {
-          railwayHashKey: railwayHashValue,
-        };
-        _commandStations.copyHashesTo(hashes);
-        _locs.copyHashesTo(hashes);
-        _blocks.copyHashesTo(hashes);
-        _blockGroups.copyHashesTo(hashes);
-        _junctions.copyHashesTo(hashes);
-        _outputs.copyHashesTo(hashes);
-        _routes.copyHashesTo(hashes);
-        _sensors.copyHashesTo(hashes);
-        _signals.copyHashesTo(hashes);
+    var backoff = const Duration(milliseconds: 250);
+    try {
+      // Keep fetching changes until run mode is disabled
+      while (generation == _stateChangesGeneration &&
+          (_railwayState?.isRunModeEnabled ?? false)) {
+        var streamHadChanges = false;
+        var failed = false;
+        StreamIterator<StateChange>? iterator;
+        Timer? idleTimer;
+        try {
+          // Collect all known hashes
+          final Map<String, String> hashes = {
+            railwayHashKey: railwayHashValue,
+          };
+          _commandStations.copyHashesTo(hashes);
+          _locs.copyHashesTo(hashes);
+          _blocks.copyHashesTo(hashes);
+          _blockGroups.copyHashesTo(hashes);
+          _junctions.copyHashesTo(hashes);
+          _outputs.copyHashesTo(hashes);
+          _routes.copyHashesTo(hashes);
+          _sensors.copyHashesTo(hashes);
+          _signals.copyHashesTo(hashes);
 
-        // Make request
-        final req = GetStateChangesRequest(hashes: hashes);
-        await for (var change in stateClient.getStateChanges(req)) {
-          var changed = false;
-          if (change.hasRailway()) {
-            _railwayState = change.railway;
-            railwayHashKey = change.id;
-            railwayHashValue = change.hash;
-            changed = true;
+          // Make request, re-reading the client so a reload uses the new channel.
+          final req = GetStateChangesRequest(hashes: hashes);
+          final stateClient = APIClient().stateClient();
+          iterator = StreamIterator(stateClient.getStateChanges(req));
+          _stateChangesIterator = iterator;
+          void resetIdleTimer() {
+            idleTimer?.cancel();
+            idleTimer = Timer(const Duration(seconds: 30), () {
+              unawaited(iterator?.cancel());
+            });
           }
-          if (change.hasCommandStation()) {
-            changed |= _commandStations.set(change.commandStation.model.id,
-                change.id, change.hash, change.commandStation);
+
+          resetIdleTimer();
+          while (await iterator.moveNext()) {
+            if (generation != _stateChangesGeneration) {
+              return;
+            }
+            resetIdleTimer();
+            final change = iterator.current;
+            var changed = false;
+            if (change.hasRailway()) {
+              _railwayState = change.railway;
+              railwayHashKey = change.id;
+              railwayHashValue = change.hash;
+              changed = true;
+            }
+            if (change.hasCommandStation()) {
+              changed |= _commandStations.set(change.commandStation.model.id,
+                  change.id, change.hash, change.commandStation);
+            }
+            if (change.hasLoc()) {
+              changed |= _locs.set(
+                  change.loc.model.id, change.id, change.hash, change.loc);
+            }
+            if (change.hasBlock()) {
+              changed |= _blocks.set(
+                  change.block.model.id, change.id, change.hash, change.block);
+            }
+            if (change.hasBlockGroup()) {
+              changed |= _blockGroups.set(change.blockGroup.model.id, change.id,
+                  change.hash, change.blockGroup);
+            }
+            if (change.hasJunction()) {
+              changed |= _junctions.set(change.junction.model.id, change.id,
+                  change.hash, change.junction);
+            }
+            if (change.hasOutput()) {
+              changed |= _outputs.set(
+                  change.output.model.id, change.id, change.hash, change.output);
+            }
+            if (change.hasRoute()) {
+              changed |= _routes.set(
+                  change.route.model.id, change.id, change.hash, change.route);
+            }
+            if (change.hasSensor()) {
+              changed |= _sensors.set(
+                  change.sensor.model.id, change.id, change.hash, change.sensor);
+            }
+            if (change.hasSignal()) {
+              changed |= _signals.set(
+                  change.signal.model.id, change.id, change.hash, change.signal);
+            }
+            if (changed) {
+              streamHadChanges = true;
+            }
           }
-          if (change.hasLoc()) {
-            changed |= _locs.set(
-                change.loc.model.id, change.id, change.hash, change.loc);
+        } catch (err) {
+          failed = true;
+          print(err);
+        } finally {
+          idleTimer?.cancel();
+          if (identical(_stateChangesIterator, iterator)) {
+            _stateChangesIterator = null;
           }
-          if (change.hasBlock()) {
-            changed |= _blocks.set(
-                change.block.model.id, change.id, change.hash, change.block);
-          }
-          if (change.hasBlockGroup()) {
-            changed |= _blockGroups.set(change.blockGroup.model.id, change.id,
-                change.hash, change.blockGroup);
-          }
-          if (change.hasJunction()) {
-            changed |= _junctions.set(change.junction.model.id, change.id,
-                change.hash, change.junction);
-          }
-          if (change.hasOutput()) {
-            changed |= _outputs.set(
-                change.output.model.id, change.id, change.hash, change.output);
-          }
-          if (change.hasRoute()) {
-            changed |= _routes.set(
-                change.route.model.id, change.id, change.hash, change.route);
-          }
-          if (change.hasSensor()) {
-            changed |= _sensors.set(
-                change.sensor.model.id, change.id, change.hash, change.sensor);
-          }
-          if (change.hasSignal()) {
-            changed |= _signals.set(
-                change.signal.model.id, change.id, change.hash, change.signal);
-          }
-          if (changed) {
-            notifyListeners();
+          if (iterator != null) {
+            unawaited(iterator.cancel().then((_) {}, onError: (_) {}));
           }
         }
-      } catch (err) {
-        print(err);
+        if (generation != _stateChangesGeneration) {
+          return;
+        }
+        if (streamHadChanges) {
+          notifyListeners();
+        }
+        if (!(_railwayState?.isRunModeEnabled ?? false)) {
+          break;
+        }
+        if (!failed && streamHadChanges) {
+          backoff = const Duration(milliseconds: 250);
+          continue;
+        }
+        // Stream ended without changes (e.g. run mode ended server-side) or
+        // failed: back off and verify the actual server state instead of spinning.
+        await Future<void>.delayed(backoff);
+        if (generation != _stateChangesGeneration) {
+          return;
+        }
+        if (!(_railwayState?.isRunModeEnabled ?? false)) {
+          break;
+        }
+        await _refreshRailwayState(generation);
+        if (generation != _stateChangesGeneration) {
+          return;
+        }
+        final next = backoff * 2;
+        backoff = next > const Duration(seconds: 5)
+            ? const Duration(seconds: 5)
+            : next;
       }
-      //sleep(const Duration(milliseconds: 10));
+    } finally {
+      if (generation == _stateChangesGeneration) {
+        _stateChangesIterator = null;
+        _fetchingChanges = false;
+      }
+    }
+  }
+
+  Future<void> _refreshRailwayState(int stateChangesGeneration) async {
+    try {
+      final rwState = await APIClient().stateClient().getRailwayState(Empty());
+      if (stateChangesGeneration != _stateChangesGeneration) {
+        return;
+      }
+      if (_railwayState != rwState) {
+        _railwayState = rwState;
+        notifyListeners();
+      }
+    } catch (err) {
+      print(err);
     }
   }
 }
@@ -486,7 +641,7 @@ class HolderMap<T> {
     if (hashKey.isNotEmpty) {
       _hashes[hashKey] = hashValue;
     } else {
-      _hashes.clear();
+      _hashes.removeWhere((key, _) => key == id || key.endsWith(':$id'));
     }
     if (holder != null) {
       return holder.update(value);
@@ -502,5 +657,11 @@ class HolderMap<T> {
 
   void copyHashesTo(Map<String, String> target) {
     _hashes.forEach((k, v) => target[k] = v);
+  }
+
+  // Forget known hashes without dropping holders, so updates are applied in
+  // place to the Holder instances still referenced by widgets/components.
+  void invalidateHashes() {
+    _hashes.clear();
   }
 }

@@ -184,41 +184,28 @@ class RailwayGame extends BaseGame {
       final rwState = await stateModel.getRailwayState();
       // Bound the same railway-wide state entities mounted under each module.
       final entityPositions = <api.Position>[];
-      for (final ref in rwState.blocks) {
-        try {
-          entityPositions.add(
-            (await stateModel.getBlockState(ref.id)).last.model.position,
-          );
-        } catch (_) {}
+      Future<void> collectPositions<T>(
+          Iterable<String> ids,
+          Future<Holder<T>> Function(String) getState,
+          api.Position Function(T) getPosition) async {
+        await Future.wait(ids.map((id) async {
+          try {
+            final holder = await getState(id);
+            entityPositions.add(getPosition(holder.last));
+          } catch (_) {}
+        }));
       }
-      for (final ref in rwState.junctions) {
-        try {
-          entityPositions.add(
-            (await stateModel.getJunctionState(ref.id)).last.model.position,
-          );
-        } catch (_) {}
-      }
-      for (final ref in rwState.outputs) {
-        try {
-          entityPositions.add(
-            (await stateModel.getOutputState(ref.id)).last.model.position,
-          );
-        } catch (_) {}
-      }
-      for (final ref in rwState.sensors) {
-        try {
-          entityPositions.add(
-            (await stateModel.getSensorState(ref.id)).last.model.position,
-          );
-        } catch (_) {}
-      }
-      for (final ref in rwState.signals) {
-        try {
-          entityPositions.add(
-            (await stateModel.getSignalState(ref.id)).last.model.position,
-          );
-        } catch (_) {}
-      }
+
+      await collectPositions(rwState.blocks.map((ref) => ref.id),
+          stateModel.getBlockState, (b) => b.model.position);
+      await collectPositions(rwState.junctions.map((ref) => ref.id),
+          stateModel.getJunctionState, (j) => j.model.position);
+      await collectPositions(rwState.outputs.map((ref) => ref.id),
+          stateModel.getOutputState, (o) => o.model.position);
+      await collectPositions(rwState.sensors.map((ref) => ref.id),
+          stateModel.getSensorState, (s) => s.model.position);
+      await collectPositions(rwState.signals.map((ref) => ref.id),
+          stateModel.getSignalState, (s) => s.model.position);
 
       for (var modRef in rwModel.modules) {
         final p = modRef.position;
