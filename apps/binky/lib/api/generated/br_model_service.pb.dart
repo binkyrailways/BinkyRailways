@@ -894,21 +894,161 @@ class RemoveRouteOutputRequest extends $pb.GeneratedMessage {
   void clearOutputId() => clearField(2);
 }
 
+class RouteEventParent extends $pb.GeneratedMessage {
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'RouteEventParent', package: const $pb.PackageName(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'binkyrailways.v1'), createEmptyInstance: create)
+    ..aOS(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'routeId')
+    ..aOS(11, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'blockId')
+    ..e<$0.BlockSide>(12, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'blockSide', $pb.PbFieldType.OE, defaultOrMaker: $0.BlockSide.FRONT, valueOf: $0.BlockSide.valueOf, enumValues: $0.BlockSide.values)
+    ..hasRequiredFields = false
+  ;
+
+  RouteEventParent._() : super();
+  factory RouteEventParent({
+    $core.String? routeId,
+    $core.String? blockId,
+    $0.BlockSide? blockSide,
+  }) {
+    final _result = create();
+    if (routeId != null) {
+      _result.routeId = routeId;
+    }
+    if (blockId != null) {
+      _result.blockId = blockId;
+    }
+    if (blockSide != null) {
+      _result.blockSide = blockSide;
+    }
+    return _result;
+  }
+  factory RouteEventParent.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory RouteEventParent.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  RouteEventParent clone() => RouteEventParent()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  RouteEventParent copyWith(void Function(RouteEventParent) updates) => super.copyWith((message) => updates(message as RouteEventParent)) as RouteEventParent; // ignore: deprecated_member_use
+  $pb.BuilderInfo get info_ => _i;
+  @$core.pragma('dart2js:noInline')
+  static RouteEventParent create() => RouteEventParent._();
+  RouteEventParent createEmptyInstance() => create();
+  static $pb.PbList<RouteEventParent> createRepeated() => $pb.PbList<RouteEventParent>();
+  @$core.pragma('dart2js:noInline')
+  static RouteEventParent getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<RouteEventParent>(create);
+  static RouteEventParent? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get routeId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set routeId($core.String v) { $_setString(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasRouteId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearRouteId() => clearField(1);
+
+  @$pb.TagNumber(11)
+  $core.String get blockId => $_getSZ(1);
+  @$pb.TagNumber(11)
+  set blockId($core.String v) { $_setString(1, v); }
+  @$pb.TagNumber(11)
+  $core.bool hasBlockId() => $_has(1);
+  @$pb.TagNumber(11)
+  void clearBlockId() => clearField(11);
+
+  @$pb.TagNumber(12)
+  $0.BlockSide get blockSide => $_getN(2);
+  @$pb.TagNumber(12)
+  set blockSide($0.BlockSide v) { setField(12, v); }
+  @$pb.TagNumber(12)
+  $core.bool hasBlockSide() => $_has(2);
+  @$pb.TagNumber(12)
+  void clearBlockSide() => clearField(12);
+}
+
+class UpdatedRouteEventParent extends $pb.GeneratedMessage {
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'UpdatedRouteEventParent', package: const $pb.PackageName(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'binkyrailways.v1'), createEmptyInstance: create)
+    ..aOM<$0.Route>(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'route', subBuilder: $0.Route.create)
+    ..aOM<$0.Block>(11, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'block', subBuilder: $0.Block.create)
+    ..hasRequiredFields = false
+  ;
+
+  UpdatedRouteEventParent._() : super();
+  factory UpdatedRouteEventParent({
+    $0.Route? route,
+    $0.Block? block,
+  }) {
+    final _result = create();
+    if (route != null) {
+      _result.route = route;
+    }
+    if (block != null) {
+      _result.block = block;
+    }
+    return _result;
+  }
+  factory UpdatedRouteEventParent.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory UpdatedRouteEventParent.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  UpdatedRouteEventParent clone() => UpdatedRouteEventParent()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  UpdatedRouteEventParent copyWith(void Function(UpdatedRouteEventParent) updates) => super.copyWith((message) => updates(message as UpdatedRouteEventParent)) as UpdatedRouteEventParent; // ignore: deprecated_member_use
+  $pb.BuilderInfo get info_ => _i;
+  @$core.pragma('dart2js:noInline')
+  static UpdatedRouteEventParent create() => UpdatedRouteEventParent._();
+  UpdatedRouteEventParent createEmptyInstance() => create();
+  static $pb.PbList<UpdatedRouteEventParent> createRepeated() => $pb.PbList<UpdatedRouteEventParent>();
+  @$core.pragma('dart2js:noInline')
+  static UpdatedRouteEventParent getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<UpdatedRouteEventParent>(create);
+  static UpdatedRouteEventParent? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $0.Route get route => $_getN(0);
+  @$pb.TagNumber(1)
+  set route($0.Route v) { setField(1, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasRoute() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearRoute() => clearField(1);
+  @$pb.TagNumber(1)
+  $0.Route ensureRoute() => $_ensure(0);
+
+  @$pb.TagNumber(11)
+  $0.Block get block => $_getN(1);
+  @$pb.TagNumber(11)
+  set block($0.Block v) { setField(11, v); }
+  @$pb.TagNumber(11)
+  $core.bool hasBlock() => $_has(1);
+  @$pb.TagNumber(11)
+  void clearBlock() => clearField(11);
+  @$pb.TagNumber(11)
+  $0.Block ensureBlock() => $_ensure(1);
+}
+
 class AddRouteEventRequest extends $pb.GeneratedMessage {
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'AddRouteEventRequest', package: const $pb.PackageName(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'binkyrailways.v1'), createEmptyInstance: create)
-    ..aOS(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'routeId')
+    ..aOM<RouteEventParent>(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'parent', subBuilder: RouteEventParent.create)
     ..aOS(2, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'sensorId')
     ..hasRequiredFields = false
   ;
 
   AddRouteEventRequest._() : super();
   factory AddRouteEventRequest({
-    $core.String? routeId,
+    RouteEventParent? parent,
     $core.String? sensorId,
   }) {
     final _result = create();
-    if (routeId != null) {
-      _result.routeId = routeId;
+    if (parent != null) {
+      _result.parent = parent;
     }
     if (sensorId != null) {
       _result.sensorId = sensorId;
@@ -937,13 +1077,15 @@ class AddRouteEventRequest extends $pb.GeneratedMessage {
   static AddRouteEventRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $core.String get routeId => $_getSZ(0);
+  RouteEventParent get parent => $_getN(0);
   @$pb.TagNumber(1)
-  set routeId($core.String v) { $_setString(0, v); }
+  set parent(RouteEventParent v) { setField(1, v); }
   @$pb.TagNumber(1)
-  $core.bool hasRouteId() => $_has(0);
+  $core.bool hasParent() => $_has(0);
   @$pb.TagNumber(1)
-  void clearRouteId() => clearField(1);
+  void clearParent() => clearField(1);
+  @$pb.TagNumber(1)
+  RouteEventParent ensureParent() => $_ensure(0);
 
   @$pb.TagNumber(2)
   $core.String get sensorId => $_getSZ(1);
@@ -957,19 +1099,19 @@ class AddRouteEventRequest extends $pb.GeneratedMessage {
 
 class MoveRouteEventRequest extends $pb.GeneratedMessage {
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'MoveRouteEventRequest', package: const $pb.PackageName(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'binkyrailways.v1'), createEmptyInstance: create)
-    ..aOS(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'routeId')
+    ..aOM<RouteEventParent>(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'parent', subBuilder: RouteEventParent.create)
     ..aOS(2, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'sensorId')
     ..hasRequiredFields = false
   ;
 
   MoveRouteEventRequest._() : super();
   factory MoveRouteEventRequest({
-    $core.String? routeId,
+    RouteEventParent? parent,
     $core.String? sensorId,
   }) {
     final _result = create();
-    if (routeId != null) {
-      _result.routeId = routeId;
+    if (parent != null) {
+      _result.parent = parent;
     }
     if (sensorId != null) {
       _result.sensorId = sensorId;
@@ -998,13 +1140,15 @@ class MoveRouteEventRequest extends $pb.GeneratedMessage {
   static MoveRouteEventRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $core.String get routeId => $_getSZ(0);
+  RouteEventParent get parent => $_getN(0);
   @$pb.TagNumber(1)
-  set routeId($core.String v) { $_setString(0, v); }
+  set parent(RouteEventParent v) { setField(1, v); }
   @$pb.TagNumber(1)
-  $core.bool hasRouteId() => $_has(0);
+  $core.bool hasParent() => $_has(0);
   @$pb.TagNumber(1)
-  void clearRouteId() => clearField(1);
+  void clearParent() => clearField(1);
+  @$pb.TagNumber(1)
+  RouteEventParent ensureParent() => $_ensure(0);
 
   @$pb.TagNumber(2)
   $core.String get sensorId => $_getSZ(1);
@@ -1018,19 +1162,19 @@ class MoveRouteEventRequest extends $pb.GeneratedMessage {
 
 class RemoveRouteEventRequest extends $pb.GeneratedMessage {
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'RemoveRouteEventRequest', package: const $pb.PackageName(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'binkyrailways.v1'), createEmptyInstance: create)
-    ..aOS(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'routeId')
+    ..aOM<RouteEventParent>(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'parent', subBuilder: RouteEventParent.create)
     ..aOS(2, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'sensorId')
     ..hasRequiredFields = false
   ;
 
   RemoveRouteEventRequest._() : super();
   factory RemoveRouteEventRequest({
-    $core.String? routeId,
+    RouteEventParent? parent,
     $core.String? sensorId,
   }) {
     final _result = create();
-    if (routeId != null) {
-      _result.routeId = routeId;
+    if (parent != null) {
+      _result.parent = parent;
     }
     if (sensorId != null) {
       _result.sensorId = sensorId;
@@ -1059,13 +1203,15 @@ class RemoveRouteEventRequest extends $pb.GeneratedMessage {
   static RemoveRouteEventRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $core.String get routeId => $_getSZ(0);
+  RouteEventParent get parent => $_getN(0);
   @$pb.TagNumber(1)
-  set routeId($core.String v) { $_setString(0, v); }
+  set parent(RouteEventParent v) { setField(1, v); }
   @$pb.TagNumber(1)
-  $core.bool hasRouteId() => $_has(0);
+  $core.bool hasParent() => $_has(0);
   @$pb.TagNumber(1)
-  void clearRouteId() => clearField(1);
+  void clearParent() => clearField(1);
+  @$pb.TagNumber(1)
+  RouteEventParent ensureParent() => $_ensure(0);
 
   @$pb.TagNumber(2)
   $core.String get sensorId => $_getSZ(1);
@@ -1079,19 +1225,19 @@ class RemoveRouteEventRequest extends $pb.GeneratedMessage {
 
 class AddRouteEventBehaviorRequest extends $pb.GeneratedMessage {
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'AddRouteEventBehaviorRequest', package: const $pb.PackageName(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'binkyrailways.v1'), createEmptyInstance: create)
-    ..aOS(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'routeId')
+    ..aOM<RouteEventParent>(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'parent', subBuilder: RouteEventParent.create)
     ..aOS(2, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'sensorId')
     ..hasRequiredFields = false
   ;
 
   AddRouteEventBehaviorRequest._() : super();
   factory AddRouteEventBehaviorRequest({
-    $core.String? routeId,
+    RouteEventParent? parent,
     $core.String? sensorId,
   }) {
     final _result = create();
-    if (routeId != null) {
-      _result.routeId = routeId;
+    if (parent != null) {
+      _result.parent = parent;
     }
     if (sensorId != null) {
       _result.sensorId = sensorId;
@@ -1120,13 +1266,15 @@ class AddRouteEventBehaviorRequest extends $pb.GeneratedMessage {
   static AddRouteEventBehaviorRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $core.String get routeId => $_getSZ(0);
+  RouteEventParent get parent => $_getN(0);
   @$pb.TagNumber(1)
-  set routeId($core.String v) { $_setString(0, v); }
+  set parent(RouteEventParent v) { setField(1, v); }
   @$pb.TagNumber(1)
-  $core.bool hasRouteId() => $_has(0);
+  $core.bool hasParent() => $_has(0);
   @$pb.TagNumber(1)
-  void clearRouteId() => clearField(1);
+  void clearParent() => clearField(1);
+  @$pb.TagNumber(1)
+  RouteEventParent ensureParent() => $_ensure(0);
 
   @$pb.TagNumber(2)
   $core.String get sensorId => $_getSZ(1);
@@ -1140,7 +1288,7 @@ class AddRouteEventBehaviorRequest extends $pb.GeneratedMessage {
 
 class RemoveRouteEventBehaviorRequest extends $pb.GeneratedMessage {
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'RemoveRouteEventBehaviorRequest', package: const $pb.PackageName(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'binkyrailways.v1'), createEmptyInstance: create)
-    ..aOS(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'routeId')
+    ..aOM<RouteEventParent>(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'parent', subBuilder: RouteEventParent.create)
     ..aOS(2, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'sensorId')
     ..a<$core.int>(3, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'index', $pb.PbFieldType.O3)
     ..hasRequiredFields = false
@@ -1148,13 +1296,13 @@ class RemoveRouteEventBehaviorRequest extends $pb.GeneratedMessage {
 
   RemoveRouteEventBehaviorRequest._() : super();
   factory RemoveRouteEventBehaviorRequest({
-    $core.String? routeId,
+    RouteEventParent? parent,
     $core.String? sensorId,
     $core.int? index,
   }) {
     final _result = create();
-    if (routeId != null) {
-      _result.routeId = routeId;
+    if (parent != null) {
+      _result.parent = parent;
     }
     if (sensorId != null) {
       _result.sensorId = sensorId;
@@ -1186,13 +1334,15 @@ class RemoveRouteEventBehaviorRequest extends $pb.GeneratedMessage {
   static RemoveRouteEventBehaviorRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $core.String get routeId => $_getSZ(0);
+  RouteEventParent get parent => $_getN(0);
   @$pb.TagNumber(1)
-  set routeId($core.String v) { $_setString(0, v); }
+  set parent(RouteEventParent v) { setField(1, v); }
   @$pb.TagNumber(1)
-  $core.bool hasRouteId() => $_has(0);
+  $core.bool hasParent() => $_has(0);
   @$pb.TagNumber(1)
-  void clearRouteId() => clearField(1);
+  void clearParent() => clearField(1);
+  @$pb.TagNumber(1)
+  RouteEventParent ensureParent() => $_ensure(0);
 
   @$pb.TagNumber(2)
   $core.String get sensorId => $_getSZ(1);
@@ -1215,7 +1365,7 @@ class RemoveRouteEventBehaviorRequest extends $pb.GeneratedMessage {
 
 class MoveRouteEventBehaviorRequest extends $pb.GeneratedMessage {
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'MoveRouteEventBehaviorRequest', package: const $pb.PackageName(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'binkyrailways.v1'), createEmptyInstance: create)
-    ..aOS(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'routeId')
+    ..aOM<RouteEventParent>(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'parent', subBuilder: RouteEventParent.create)
     ..aOS(2, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'sensorId')
     ..a<$core.int>(3, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'index', $pb.PbFieldType.O3)
     ..hasRequiredFields = false
@@ -1223,13 +1373,13 @@ class MoveRouteEventBehaviorRequest extends $pb.GeneratedMessage {
 
   MoveRouteEventBehaviorRequest._() : super();
   factory MoveRouteEventBehaviorRequest({
-    $core.String? routeId,
+    RouteEventParent? parent,
     $core.String? sensorId,
     $core.int? index,
   }) {
     final _result = create();
-    if (routeId != null) {
-      _result.routeId = routeId;
+    if (parent != null) {
+      _result.parent = parent;
     }
     if (sensorId != null) {
       _result.sensorId = sensorId;
@@ -1261,13 +1411,15 @@ class MoveRouteEventBehaviorRequest extends $pb.GeneratedMessage {
   static MoveRouteEventBehaviorRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $core.String get routeId => $_getSZ(0);
+  RouteEventParent get parent => $_getN(0);
   @$pb.TagNumber(1)
-  set routeId($core.String v) { $_setString(0, v); }
+  set parent(RouteEventParent v) { setField(1, v); }
   @$pb.TagNumber(1)
-  $core.bool hasRouteId() => $_has(0);
+  $core.bool hasParent() => $_has(0);
   @$pb.TagNumber(1)
-  void clearRouteId() => clearField(1);
+  void clearParent() => clearField(1);
+  @$pb.TagNumber(1)
+  RouteEventParent ensureParent() => $_ensure(0);
 
   @$pb.TagNumber(2)
   $core.String get sensorId => $_getSZ(1);

@@ -40,11 +40,15 @@ type blockFields struct {
 	StationMode                  *model.StationMode
 	BlockGroupID                 *string              `xml:"BlockGroup,omitempty"`
 	WaitPermissions              locStandardPredicate `xml:"WaitPermissions"`
+	RoutesToFrontSideEvents      routeEventSet        `xml:"RoutesToFrontSideEvents"`
+	RoutesToBackSideEvents       routeEventSet        `xml:"RoutesToBackSideEvents"`
 }
 
 func (bf *blockFields) SetBlock(b *block) {
 	bf.positionedModuleEntity.SetContainer(b)
 	bf.WaitPermissions.SetContainer(b)
+	bf.RoutesToFrontSideEvents.SetContainer(b)
+	bf.RoutesToBackSideEvents.SetContainer(b)
 }
 
 var _ model.Block = &block{}
@@ -211,6 +215,16 @@ func (b *block) SetBlockGroup(value model.BlockGroup) error {
 		b.OnModified()
 	}
 	return nil
+}
+
+// Set of events that change the state of all routes ending in the front side of this block and it's running locs.
+func (b *block) GetRoutesToFrontSideEvents() model.RouteEventSet {
+	return &b.RoutesToFrontSideEvents
+}
+
+// Set of events that change the state of all routes ending in the back side of this block and it's running locs.
+func (b *block) GetRoutesToBackSideEvents() model.RouteEventSet {
+	return &b.RoutesToBackSideEvents
 }
 
 // Ensure implementation implements Block

@@ -138,8 +138,32 @@ func (r *route) TryPrepareForUse(ctx context.Context, ui state.UserInterface, ps
 		return merr
 	}
 
-	// Construct event states
+	// Construct event states from route events
+	routeSensorIDs := make(map[string]struct{})
 	r.getRoute().GetEvents().ForEach(func(evt model.RouteEvent) {
+		if evt, err := newRouteEvent(ctx, evt, r.railway); err != nil {
+			multierr.AppendInto(&merr, err)
+		} else {
+			r.events = append(r.events, evt)
+			routeSensorIDs[evt.GetSensor().GetID()] = struct{}{}
+		}
+	})
+	if merr != nil {
+		return merr
+	}
+
+	// Construct event states from routes to front side of block events
+	toBlock := r.to
+	toBlockEvents := toBlock.GetModel().GetRoutesToFrontSideEvents()
+	if r.getRoute().GetToBlockSide() == model.BlockSideBack {
+		toBlockEvents = toBlock.GetModel().GetRoutesToBackSideEvents()
+	}
+	toBlockEvents.ForEach(func(evt model.RouteEvent) {
+		if _, found := routeSensorIDs[evt.GetSensor().GetID()]; found {
+			// Skip events for sensors where we already have specific events
+			// defined for the specific route.
+			return
+		}
 		if evt, err := newRouteEvent(ctx, evt, r.railway); err != nil {
 			multierr.AppendInto(&merr, err)
 		} else {

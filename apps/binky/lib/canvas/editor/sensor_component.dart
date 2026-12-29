@@ -71,7 +71,10 @@ class SensorComponent extends common.SensorComponent
         if (route == null || info.event != null) {
           return;
         }
-        modelModel.addRouteEvent(route.id, model.id);
+        modelModel.addRouteEvent(
+          mapi.RouteEventParent(routeId: route.id),
+          model.id,
+        );
       } else {
         editorCtx.select(EntitySelector.sensor(model));
       }

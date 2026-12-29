@@ -268,45 +268,53 @@ class ModelServiceClient extends $grpc.Client {
           ($2.RemoveRouteOutputRequest value) => value.writeToBuffer(),
           ($core.List<$core.int> value) => $0.Route.fromBuffer(value));
   static final _$addRouteEvent =
-      $grpc.ClientMethod<$2.AddRouteEventRequest, $0.Route>(
+      $grpc.ClientMethod<$2.AddRouteEventRequest, $2.UpdatedRouteEventParent>(
           '/binkyrailways.v1.ModelService/AddRouteEvent',
           ($2.AddRouteEventRequest value) => value.writeToBuffer(),
-          ($core.List<$core.int> value) => $0.Route.fromBuffer(value));
+          ($core.List<$core.int> value) =>
+              $2.UpdatedRouteEventParent.fromBuffer(value));
   static final _$moveRouteEventUp =
-      $grpc.ClientMethod<$2.MoveRouteEventRequest, $0.Route>(
+      $grpc.ClientMethod<$2.MoveRouteEventRequest, $2.UpdatedRouteEventParent>(
           '/binkyrailways.v1.ModelService/MoveRouteEventUp',
           ($2.MoveRouteEventRequest value) => value.writeToBuffer(),
-          ($core.List<$core.int> value) => $0.Route.fromBuffer(value));
+          ($core.List<$core.int> value) =>
+              $2.UpdatedRouteEventParent.fromBuffer(value));
   static final _$moveRouteEventDown =
-      $grpc.ClientMethod<$2.MoveRouteEventRequest, $0.Route>(
+      $grpc.ClientMethod<$2.MoveRouteEventRequest, $2.UpdatedRouteEventParent>(
           '/binkyrailways.v1.ModelService/MoveRouteEventDown',
           ($2.MoveRouteEventRequest value) => value.writeToBuffer(),
-          ($core.List<$core.int> value) => $0.Route.fromBuffer(value));
-  static final _$removeRouteEvent =
-      $grpc.ClientMethod<$2.RemoveRouteEventRequest, $0.Route>(
-          '/binkyrailways.v1.ModelService/RemoveRouteEvent',
-          ($2.RemoveRouteEventRequest value) => value.writeToBuffer(),
-          ($core.List<$core.int> value) => $0.Route.fromBuffer(value));
-  static final _$addRouteEventBehavior =
-      $grpc.ClientMethod<$2.AddRouteEventBehaviorRequest, $0.Route>(
-          '/binkyrailways.v1.ModelService/AddRouteEventBehavior',
-          ($2.AddRouteEventBehaviorRequest value) => value.writeToBuffer(),
-          ($core.List<$core.int> value) => $0.Route.fromBuffer(value));
-  static final _$removeRouteEventBehavior =
-      $grpc.ClientMethod<$2.RemoveRouteEventBehaviorRequest, $0.Route>(
-          '/binkyrailways.v1.ModelService/RemoveRouteEventBehavior',
-          ($2.RemoveRouteEventBehaviorRequest value) => value.writeToBuffer(),
-          ($core.List<$core.int> value) => $0.Route.fromBuffer(value));
-  static final _$moveRouteEventBehaviorUp =
-      $grpc.ClientMethod<$2.MoveRouteEventBehaviorRequest, $0.Route>(
-          '/binkyrailways.v1.ModelService/MoveRouteEventBehaviorUp',
-          ($2.MoveRouteEventBehaviorRequest value) => value.writeToBuffer(),
-          ($core.List<$core.int> value) => $0.Route.fromBuffer(value));
-  static final _$moveRouteEventBehaviorDown =
-      $grpc.ClientMethod<$2.MoveRouteEventBehaviorRequest, $0.Route>(
-          '/binkyrailways.v1.ModelService/MoveRouteEventBehaviorDown',
-          ($2.MoveRouteEventBehaviorRequest value) => value.writeToBuffer(),
-          ($core.List<$core.int> value) => $0.Route.fromBuffer(value));
+          ($core.List<$core.int> value) =>
+              $2.UpdatedRouteEventParent.fromBuffer(value));
+  static final _$removeRouteEvent = $grpc.ClientMethod<
+          $2.RemoveRouteEventRequest, $2.UpdatedRouteEventParent>(
+      '/binkyrailways.v1.ModelService/RemoveRouteEvent',
+      ($2.RemoveRouteEventRequest value) => value.writeToBuffer(),
+      ($core.List<$core.int> value) =>
+          $2.UpdatedRouteEventParent.fromBuffer(value));
+  static final _$addRouteEventBehavior = $grpc.ClientMethod<
+          $2.AddRouteEventBehaviorRequest, $2.UpdatedRouteEventParent>(
+      '/binkyrailways.v1.ModelService/AddRouteEventBehavior',
+      ($2.AddRouteEventBehaviorRequest value) => value.writeToBuffer(),
+      ($core.List<$core.int> value) =>
+          $2.UpdatedRouteEventParent.fromBuffer(value));
+  static final _$removeRouteEventBehavior = $grpc.ClientMethod<
+          $2.RemoveRouteEventBehaviorRequest, $2.UpdatedRouteEventParent>(
+      '/binkyrailways.v1.ModelService/RemoveRouteEventBehavior',
+      ($2.RemoveRouteEventBehaviorRequest value) => value.writeToBuffer(),
+      ($core.List<$core.int> value) =>
+          $2.UpdatedRouteEventParent.fromBuffer(value));
+  static final _$moveRouteEventBehaviorUp = $grpc.ClientMethod<
+          $2.MoveRouteEventBehaviorRequest, $2.UpdatedRouteEventParent>(
+      '/binkyrailways.v1.ModelService/MoveRouteEventBehaviorUp',
+      ($2.MoveRouteEventBehaviorRequest value) => value.writeToBuffer(),
+      ($core.List<$core.int> value) =>
+          $2.UpdatedRouteEventParent.fromBuffer(value));
+  static final _$moveRouteEventBehaviorDown = $grpc.ClientMethod<
+          $2.MoveRouteEventBehaviorRequest, $2.UpdatedRouteEventParent>(
+      '/binkyrailways.v1.ModelService/MoveRouteEventBehaviorDown',
+      ($2.MoveRouteEventBehaviorRequest value) => value.writeToBuffer(),
+      ($core.List<$core.int> value) =>
+          $2.UpdatedRouteEventParent.fromBuffer(value));
   static final _$addRouteRailPoint =
       $grpc.ClientMethod<$2.AddRouteRailPointRequest, $0.Route>(
           '/binkyrailways.v1.ModelService/AddRouteRailPoint',
@@ -747,50 +755,51 @@ class ModelServiceClient extends $grpc.Client {
     return $createUnaryCall(_$removeRouteOutput, request, options: options);
   }
 
-  $grpc.ResponseFuture<$0.Route> addRouteEvent($2.AddRouteEventRequest request,
+  $grpc.ResponseFuture<$2.UpdatedRouteEventParent> addRouteEvent(
+      $2.AddRouteEventRequest request,
       {$grpc.CallOptions? options}) {
     return $createUnaryCall(_$addRouteEvent, request, options: options);
   }
 
-  $grpc.ResponseFuture<$0.Route> moveRouteEventUp(
+  $grpc.ResponseFuture<$2.UpdatedRouteEventParent> moveRouteEventUp(
       $2.MoveRouteEventRequest request,
       {$grpc.CallOptions? options}) {
     return $createUnaryCall(_$moveRouteEventUp, request, options: options);
   }
 
-  $grpc.ResponseFuture<$0.Route> moveRouteEventDown(
+  $grpc.ResponseFuture<$2.UpdatedRouteEventParent> moveRouteEventDown(
       $2.MoveRouteEventRequest request,
       {$grpc.CallOptions? options}) {
     return $createUnaryCall(_$moveRouteEventDown, request, options: options);
   }
 
-  $grpc.ResponseFuture<$0.Route> removeRouteEvent(
+  $grpc.ResponseFuture<$2.UpdatedRouteEventParent> removeRouteEvent(
       $2.RemoveRouteEventRequest request,
       {$grpc.CallOptions? options}) {
     return $createUnaryCall(_$removeRouteEvent, request, options: options);
   }
 
-  $grpc.ResponseFuture<$0.Route> addRouteEventBehavior(
+  $grpc.ResponseFuture<$2.UpdatedRouteEventParent> addRouteEventBehavior(
       $2.AddRouteEventBehaviorRequest request,
       {$grpc.CallOptions? options}) {
     return $createUnaryCall(_$addRouteEventBehavior, request, options: options);
   }
 
-  $grpc.ResponseFuture<$0.Route> removeRouteEventBehavior(
+  $grpc.ResponseFuture<$2.UpdatedRouteEventParent> removeRouteEventBehavior(
       $2.RemoveRouteEventBehaviorRequest request,
       {$grpc.CallOptions? options}) {
     return $createUnaryCall(_$removeRouteEventBehavior, request,
         options: options);
   }
 
-  $grpc.ResponseFuture<$0.Route> moveRouteEventBehaviorUp(
+  $grpc.ResponseFuture<$2.UpdatedRouteEventParent> moveRouteEventBehaviorUp(
       $2.MoveRouteEventBehaviorRequest request,
       {$grpc.CallOptions? options}) {
     return $createUnaryCall(_$moveRouteEventBehaviorUp, request,
         options: options);
   }
 
-  $grpc.ResponseFuture<$0.Route> moveRouteEventBehaviorDown(
+  $grpc.ResponseFuture<$2.UpdatedRouteEventParent> moveRouteEventBehaviorDown(
       $2.MoveRouteEventBehaviorRequest request,
       {$grpc.CallOptions? options}) {
     return $createUnaryCall(_$moveRouteEventBehaviorDown, request,
@@ -1369,71 +1378,78 @@ abstract class ModelServiceBase extends $grpc.Service {
         ($core.List<$core.int> value) =>
             $2.RemoveRouteOutputRequest.fromBuffer(value),
         ($0.Route value) => value.writeToBuffer()));
-    $addMethod($grpc.ServiceMethod<$2.AddRouteEventRequest, $0.Route>(
+    $addMethod($grpc.ServiceMethod<$2.AddRouteEventRequest,
+            $2.UpdatedRouteEventParent>(
         'AddRouteEvent',
         addRouteEvent_Pre,
         false,
         false,
         ($core.List<$core.int> value) =>
             $2.AddRouteEventRequest.fromBuffer(value),
-        ($0.Route value) => value.writeToBuffer()));
-    $addMethod($grpc.ServiceMethod<$2.MoveRouteEventRequest, $0.Route>(
+        ($2.UpdatedRouteEventParent value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$2.MoveRouteEventRequest,
+            $2.UpdatedRouteEventParent>(
         'MoveRouteEventUp',
         moveRouteEventUp_Pre,
         false,
         false,
         ($core.List<$core.int> value) =>
             $2.MoveRouteEventRequest.fromBuffer(value),
-        ($0.Route value) => value.writeToBuffer()));
-    $addMethod($grpc.ServiceMethod<$2.MoveRouteEventRequest, $0.Route>(
+        ($2.UpdatedRouteEventParent value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$2.MoveRouteEventRequest,
+            $2.UpdatedRouteEventParent>(
         'MoveRouteEventDown',
         moveRouteEventDown_Pre,
         false,
         false,
         ($core.List<$core.int> value) =>
             $2.MoveRouteEventRequest.fromBuffer(value),
-        ($0.Route value) => value.writeToBuffer()));
-    $addMethod($grpc.ServiceMethod<$2.RemoveRouteEventRequest, $0.Route>(
+        ($2.UpdatedRouteEventParent value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$2.RemoveRouteEventRequest,
+            $2.UpdatedRouteEventParent>(
         'RemoveRouteEvent',
         removeRouteEvent_Pre,
         false,
         false,
         ($core.List<$core.int> value) =>
             $2.RemoveRouteEventRequest.fromBuffer(value),
-        ($0.Route value) => value.writeToBuffer()));
-    $addMethod($grpc.ServiceMethod<$2.AddRouteEventBehaviorRequest, $0.Route>(
+        ($2.UpdatedRouteEventParent value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$2.AddRouteEventBehaviorRequest,
+            $2.UpdatedRouteEventParent>(
         'AddRouteEventBehavior',
         addRouteEventBehavior_Pre,
         false,
         false,
         ($core.List<$core.int> value) =>
             $2.AddRouteEventBehaviorRequest.fromBuffer(value),
-        ($0.Route value) => value.writeToBuffer()));
-    $addMethod(
-        $grpc.ServiceMethod<$2.RemoveRouteEventBehaviorRequest, $0.Route>(
-            'RemoveRouteEventBehavior',
-            removeRouteEventBehavior_Pre,
-            false,
-            false,
-            ($core.List<$core.int> value) =>
-                $2.RemoveRouteEventBehaviorRequest.fromBuffer(value),
-            ($0.Route value) => value.writeToBuffer()));
-    $addMethod($grpc.ServiceMethod<$2.MoveRouteEventBehaviorRequest, $0.Route>(
+        ($2.UpdatedRouteEventParent value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$2.RemoveRouteEventBehaviorRequest,
+            $2.UpdatedRouteEventParent>(
+        'RemoveRouteEventBehavior',
+        removeRouteEventBehavior_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $2.RemoveRouteEventBehaviorRequest.fromBuffer(value),
+        ($2.UpdatedRouteEventParent value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$2.MoveRouteEventBehaviorRequest,
+            $2.UpdatedRouteEventParent>(
         'MoveRouteEventBehaviorUp',
         moveRouteEventBehaviorUp_Pre,
         false,
         false,
         ($core.List<$core.int> value) =>
             $2.MoveRouteEventBehaviorRequest.fromBuffer(value),
-        ($0.Route value) => value.writeToBuffer()));
-    $addMethod($grpc.ServiceMethod<$2.MoveRouteEventBehaviorRequest, $0.Route>(
+        ($2.UpdatedRouteEventParent value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$2.MoveRouteEventBehaviorRequest,
+            $2.UpdatedRouteEventParent>(
         'MoveRouteEventBehaviorDown',
         moveRouteEventBehaviorDown_Pre,
         false,
         false,
         ($core.List<$core.int> value) =>
             $2.MoveRouteEventBehaviorRequest.fromBuffer(value),
-        ($0.Route value) => value.writeToBuffer()));
+        ($2.UpdatedRouteEventParent value) => value.writeToBuffer()));
     $addMethod($grpc.ServiceMethod<$2.AddRouteRailPointRequest, $0.Route>(
         'AddRouteRailPoint',
         addRouteRailPoint_Pre,
@@ -1922,42 +1938,50 @@ abstract class ModelServiceBase extends $grpc.Service {
     return removeRouteOutput(call, await request);
   }
 
-  $async.Future<$0.Route> addRouteEvent_Pre($grpc.ServiceCall call,
+  $async.Future<$2.UpdatedRouteEventParent> addRouteEvent_Pre(
+      $grpc.ServiceCall call,
       $async.Future<$2.AddRouteEventRequest> request) async {
     return addRouteEvent(call, await request);
   }
 
-  $async.Future<$0.Route> moveRouteEventUp_Pre($grpc.ServiceCall call,
+  $async.Future<$2.UpdatedRouteEventParent> moveRouteEventUp_Pre(
+      $grpc.ServiceCall call,
       $async.Future<$2.MoveRouteEventRequest> request) async {
     return moveRouteEventUp(call, await request);
   }
 
-  $async.Future<$0.Route> moveRouteEventDown_Pre($grpc.ServiceCall call,
+  $async.Future<$2.UpdatedRouteEventParent> moveRouteEventDown_Pre(
+      $grpc.ServiceCall call,
       $async.Future<$2.MoveRouteEventRequest> request) async {
     return moveRouteEventDown(call, await request);
   }
 
-  $async.Future<$0.Route> removeRouteEvent_Pre($grpc.ServiceCall call,
+  $async.Future<$2.UpdatedRouteEventParent> removeRouteEvent_Pre(
+      $grpc.ServiceCall call,
       $async.Future<$2.RemoveRouteEventRequest> request) async {
     return removeRouteEvent(call, await request);
   }
 
-  $async.Future<$0.Route> addRouteEventBehavior_Pre($grpc.ServiceCall call,
+  $async.Future<$2.UpdatedRouteEventParent> addRouteEventBehavior_Pre(
+      $grpc.ServiceCall call,
       $async.Future<$2.AddRouteEventBehaviorRequest> request) async {
     return addRouteEventBehavior(call, await request);
   }
 
-  $async.Future<$0.Route> removeRouteEventBehavior_Pre($grpc.ServiceCall call,
+  $async.Future<$2.UpdatedRouteEventParent> removeRouteEventBehavior_Pre(
+      $grpc.ServiceCall call,
       $async.Future<$2.RemoveRouteEventBehaviorRequest> request) async {
     return removeRouteEventBehavior(call, await request);
   }
 
-  $async.Future<$0.Route> moveRouteEventBehaviorUp_Pre($grpc.ServiceCall call,
+  $async.Future<$2.UpdatedRouteEventParent> moveRouteEventBehaviorUp_Pre(
+      $grpc.ServiceCall call,
       $async.Future<$2.MoveRouteEventBehaviorRequest> request) async {
     return moveRouteEventBehaviorUp(call, await request);
   }
 
-  $async.Future<$0.Route> moveRouteEventBehaviorDown_Pre($grpc.ServiceCall call,
+  $async.Future<$2.UpdatedRouteEventParent> moveRouteEventBehaviorDown_Pre(
+      $grpc.ServiceCall call,
       $async.Future<$2.MoveRouteEventBehaviorRequest> request) async {
     return moveRouteEventBehaviorDown(call, await request);
   }
@@ -2203,21 +2227,21 @@ abstract class ModelServiceBase extends $grpc.Service {
       $grpc.ServiceCall call, $2.AddRouteBinaryOutputRequest request);
   $async.Future<$0.Route> removeRouteOutput(
       $grpc.ServiceCall call, $2.RemoveRouteOutputRequest request);
-  $async.Future<$0.Route> addRouteEvent(
+  $async.Future<$2.UpdatedRouteEventParent> addRouteEvent(
       $grpc.ServiceCall call, $2.AddRouteEventRequest request);
-  $async.Future<$0.Route> moveRouteEventUp(
+  $async.Future<$2.UpdatedRouteEventParent> moveRouteEventUp(
       $grpc.ServiceCall call, $2.MoveRouteEventRequest request);
-  $async.Future<$0.Route> moveRouteEventDown(
+  $async.Future<$2.UpdatedRouteEventParent> moveRouteEventDown(
       $grpc.ServiceCall call, $2.MoveRouteEventRequest request);
-  $async.Future<$0.Route> removeRouteEvent(
+  $async.Future<$2.UpdatedRouteEventParent> removeRouteEvent(
       $grpc.ServiceCall call, $2.RemoveRouteEventRequest request);
-  $async.Future<$0.Route> addRouteEventBehavior(
+  $async.Future<$2.UpdatedRouteEventParent> addRouteEventBehavior(
       $grpc.ServiceCall call, $2.AddRouteEventBehaviorRequest request);
-  $async.Future<$0.Route> removeRouteEventBehavior(
+  $async.Future<$2.UpdatedRouteEventParent> removeRouteEventBehavior(
       $grpc.ServiceCall call, $2.RemoveRouteEventBehaviorRequest request);
-  $async.Future<$0.Route> moveRouteEventBehaviorUp(
+  $async.Future<$2.UpdatedRouteEventParent> moveRouteEventBehaviorUp(
       $grpc.ServiceCall call, $2.MoveRouteEventBehaviorRequest request);
-  $async.Future<$0.Route> moveRouteEventBehaviorDown(
+  $async.Future<$2.UpdatedRouteEventParent> moveRouteEventBehaviorDown(
       $grpc.ServiceCall call, $2.MoveRouteEventBehaviorRequest request);
   $async.Future<$0.Route> addRouteRailPoint(
       $grpc.ServiceCall call, $2.AddRouteRailPointRequest request);
