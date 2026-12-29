@@ -26,7 +26,6 @@ class RouteEventDialog extends StatefulWidget {
   final ResolvedRouteEventParent parent;
   final int eventIndex;
   final String description;
-  final Future<void> Function(void Function(Route)) update;
 
   const RouteEventDialog({
     Key? key,
@@ -34,7 +33,6 @@ class RouteEventDialog extends StatefulWidget {
     required this.parent,
     required this.eventIndex,
     required this.description,
-    required this.update,
   }) : super(key: key);
 
   @override
@@ -53,8 +51,8 @@ class _RouteEventDialogState extends State<RouteEventDialog> {
           parent: widget.parent.asRouteEventParent,
           eventIndex: widget.eventIndex,
           update: (editor) async {
-            await widget.update((update) {
-              editor(update.events[widget.eventIndex]);
+            await widget.parent.update(widget.model, (update) {
+              editor(update[widget.eventIndex]);
             });
             // Rebuild dialog content
             setState(() {});

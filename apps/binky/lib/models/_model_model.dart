@@ -1376,6 +1376,18 @@ class ResolvedRouteEventParent {
     return "";
   }
 
+  String get moduleId {
+    final route = this.route;
+    if (route != null) {
+      return route.moduleId;
+    }
+    final block = this.block;
+    if (block != null) {
+      return block.moduleId;
+    }
+    return "";
+  }
+
   List<mapi.RouteEvent> get events {
     final route = this.route;
     if (route != null) {

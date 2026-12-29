@@ -20,8 +20,6 @@ import 'package:flutter/material.dart' hide Route;
 import 'package:protobuf/protobuf.dart';
 import 'package:provider/provider.dart';
 
-import 'dart:math';
-
 import '../components.dart';
 import '../models.dart';
 import '../api.dart';
@@ -29,14 +27,7 @@ import '../icons.dart';
 
 import 'package:binky/editor/editor_context.dart';
 
-import 'dart:convert';
-
-import 'package:flutter/services.dart';
-
-import './route_behaviors_copier.dart';
-import './route_event_settings.dart';
-import './route_events_dialog.dart';
-import './route_event_dialog.dart';
+import './route_events_row.dart';
 
 class RouteSettings extends StatelessWidget {
   const RouteSettings({Key? key}) : super(key: key);
@@ -130,8 +121,6 @@ class _RouteSettings extends StatefulWidget {
 }
 
 class _RouteSettingsState extends State<_RouteSettings> {
-  String? _clipboardContent;
-
   final TextEditingController _speedController = TextEditingController();
   final NumericValidator _speedValidator = NumericValidator(
     minimum: 1,
@@ -151,7 +140,7 @@ class _RouteSettingsState extends State<_RouteSettings> {
   );
   final PermissionValidator _permissionValidator = PermissionValidator();
 
-  void _initConrollers() {
+  void _initControllers() {
     _speedController.text = widget.route.speed.toString();
     _chooseProbabilityController.text = widget.route.chooseProbability
         .toString();
@@ -162,28 +151,12 @@ class _RouteSettingsState extends State<_RouteSettings> {
   @override
   void initState() {
     super.initState();
-    _initConrollers();
-    _checkClipboard();
+    _initControllers();
   }
-
-  void _checkClipboard() async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final text = data?.text;
-    if (mounted) {
-      setState(() {
-        _clipboardContent = text;
-      });
-    }
-  }
-
-  bool _canPaste(String? text) => RouteBehaviorsCopier.canPaste(
-    text,
-    RouteEventParent(routeId: widget.route.id),
-  );
 
   @override
   void didUpdateWidget(covariant _RouteSettings oldWidget) {
-    _initConrollers();
+    _initControllers();
     super.didUpdateWidget(oldWidget);
   }
 
@@ -425,180 +398,7 @@ class _RouteSettingsState extends State<_RouteSettings> {
       ),
     );
 
-    final List<Widget> eventsChildren = [];
-    widget.route.events.asMap().forEach((index, evt) {
-      eventsChildren.add(
-        FutureBuilder<String>(
-          future: _formatRouteEvent(widget.model, evt),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) {
-              return const ListTile(
-                leading: BinkyIcons.junction,
-                title: Text("Loading..."),
-              );
-            }
-            final description = snapshot.data!;
-            final menuItems = [
-              PopupMenuItem<String>(
-                child: const Text('Remove'),
-                onTap: () async {
-                  await widget.model.removeRouteEvent(
-                    RouteEventParent(routeId: widget.route.id),
-                    evt.sensor.id,
-                  );
-                },
-              ),
-            ];
-            if (index < widget.route.events.length - 1) {
-              menuItems.insert(
-                0,
-                PopupMenuItem<String>(
-                  child: const Text("Move down"),
-                  onTap: () async {
-                    await widget.model.moveRouteEventDown(
-                      RouteEventParent(routeId: widget.route.id),
-                      evt.sensor.id,
-                    );
-                  },
-                ),
-              );
-            }
-            if (index > 0) {
-              menuItems.insert(
-                0,
-                PopupMenuItem<String>(
-                  child: const Text("Move up"),
-                  onTap: () async {
-                    await widget.model.moveRouteEventUp(
-                      RouteEventParent(routeId: widget.route.id),
-                      evt.sensor.id,
-                    );
-                  },
-                ),
-              );
-            }
-            final behaviorsSummary = evt.behaviors.map(
-              (e) => _describeRouteEventBehavior(e),
-            );
-            final subtitle = (behaviorsSummary.isEmpty)
-                ? "No behaviors"
-                : behaviorsSummary.join(",\n");
-            return ListTile(
-              title: Text(description),
-              subtitle: Text(subtitle),
-              trailing: GestureDetector(
-                child: const Icon(Icons.more_vert),
-                onTapDown: (TapDownDetails details) {
-                  showMenu(
-                    context: context,
-                    position: RelativeRect.fromLTRB(
-                      details.globalPosition.dx,
-                      details.globalPosition.dy,
-                      0,
-                      0,
-                    ),
-                    items: menuItems,
-                    elevation: 8.0,
-                  );
-                },
-              ),
-              onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return RouteEventDialog(
-                      model: widget.model,
-                      parent: ResolvedRouteEventParent(route: widget.route),
-                      eventIndex: index,
-                      description: description,
-                      update: _update,
-                    );
-                  },
-                );
-              },
-            );
-          },
-        ),
-      );
-    });
-    eventsChildren.add(
-      FutureBuilder<List<DropdownMenuItem<String>>>(
-        future: _addRouteEventList(widget.model),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Text("Loading...");
-          }
-          return Container(
-            padding: const EdgeInsets.all(8),
-            child: DropdownButton<String>(
-              items: snapshot.data!,
-              onChanged: (value) {},
-              isDense: true,
-              isExpanded: true,
-              hint: const Text("Add..."),
-            ),
-          );
-        },
-      ),
-    );
-    children.add(
-      SettingsHeader(
-        title: "Events (${widget.route.events.length})",
-        titleSuffix: [
-          IconButton(
-            icon: const Icon(Icons.copy),
-            tooltip: "Copy behaviors",
-            onPressed: () async {
-              final data = RouteBehaviorsCopier.copy(
-                RouteEventParent(routeId: widget.route.id),
-                widget.route.events,
-              );
-              final json = jsonEncode(data);
-              await Clipboard.setData(ClipboardData(text: json));
-              _checkClipboard();
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.paste),
-            tooltip: "Paste behaviors",
-            onPressed: _canPaste(_clipboardContent)
-                ? () async {
-                    try {
-                      await RouteBehaviorsCopier.paste(
-                        widget.model,
-                        RouteEventParent(routeId: widget.route.id),
-                        _clipboardContent!,
-                      );
-                      setState(() {});
-                    } catch (e) {
-                      // Ignore or show error
-                    }
-                  }
-                : null,
-          ),
-          IconButton(
-            icon: const Icon(Icons.edit_note),
-            tooltip: "Edit behaviors",
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (context) {
-                  return RouteEventsDialog(
-                    model: widget.model,
-                    parent: RouteEventParent(routeId: widget.route.id),
-                  );
-                },
-              );
-            },
-          ),
-        ],
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: eventsChildren,
-        ),
-      ),
-    );
+    children.add(RouteEventsRow());
 
     final List<Widget> railPointChildren = [];
     widget.route.railPoints.asMap().forEach((index, rpRef) {
