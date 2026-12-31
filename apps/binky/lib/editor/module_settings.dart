@@ -23,6 +23,7 @@ import 'package:file_picker/file_picker.dart';
 import '../components.dart';
 import '../models.dart';
 import '../api.dart' hide Image;
+
 import 'package:binky/editor/editor_context.dart';
 
 class ModuleSettings extends StatelessWidget {
@@ -32,9 +33,10 @@ class ModuleSettings extends StatelessWidget {
   Widget build(BuildContext context) {
     final editorCtx = Provider.of<EditorContext>(context);
     final selector = editorCtx.selector;
-    return Consumer<ModelModel>(builder: (context, model, child) {
-      final moduleId = selector.idOf(EntityType.module) ?? "";
-      return FutureBuilder<Module>(
+    return Consumer<ModelModel>(
+      builder: (context, model, child) {
+        final moduleId = selector.idOf(EntityType.module) ?? "";
+        return FutureBuilder<Module>(
           future: model.getModule(moduleId),
           initialData: model.getCachedModule(moduleId),
           builder: (context, snapshot) {
@@ -43,8 +45,10 @@ class ModuleSettings extends StatelessWidget {
             }
             var module = snapshot.data!;
             return _ModuleSettings(model: model, module: module);
-          });
-    });
+          },
+        );
+      },
+    );
   }
 }
 
@@ -52,7 +56,7 @@ class _ModuleSettings extends StatefulWidget {
   final ModelModel model;
   final Module module;
   const _ModuleSettings({Key? key, required this.model, required this.module})
-      : super(key: key);
+    : super(key: key);
 
   @override
   State<_ModuleSettings> createState() => _ModuleSettingsState();
@@ -81,31 +85,38 @@ class _ModuleSettingsState extends State<_ModuleSettings> {
   Widget build(BuildContext context) {
     final hasImage = widget.module.backgroundImageUrl.isNotEmpty;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         SettingsTextField(
-            controller: _descriptionController,
-            label: "Description",
-            firstChild: true,
-            onLostFocus: (value) async {
-              if (value != widget.module.description) {
-                final module = await widget.model.getModule(widget.module.id);
-                var update = module.deepCopy()..description = value;
-                widget.model.updateModule(update);
-              }
-            }),
+          controller: _descriptionController,
+          label: "Description",
+          firstChild: true,
+          onLostFocus: (value) async {
+            if (value != widget.module.description) {
+              final module = await widget.model.getModule(widget.module.id);
+              var update = module.deepCopy()..description = value;
+              widget.model.updateModule(update);
+            }
+          },
+        ),
         Row(
           children: [
             const SettingsHeader(title: "Image"),
             Expanded(child: Container()),
             IconButton(
               onPressed: () async {
-                final result = await FilePicker.platform
-                    .pickFiles(type: FileType.image, withData: true);
+                final result = await FilePicker.platform.pickFiles(
+                  type: FileType.image,
+                  withData: true,
+                );
                 if (result != null) {
                   final data = result.files.single.bytes;
                   if (data != null) {
                     await widget.model.updateModuleBackgroundImage(
-                        widget.module, data.toList());
+                      widget.module,
+                      data.toList(),
+                    );
                   }
                 }
               },

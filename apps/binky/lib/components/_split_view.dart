@@ -45,29 +45,28 @@ class SplitView extends StatelessWidget {
       final List<Widget> end = [];
       var remainingWidth = screenWidth;
       if (menu != null) {
-        start.add(SizedBox(
-          width: menuWidth,
-          child: menu,
-        ));
+        start.add(SizedBox(width: menuWidth, child: menu));
         start.add(Container(width: 0.5, color: Colors.black));
         remainingWidth = remainingWidth - (menuWidth + 0.5);
       }
       if (endMenu != null) {
         end.add(Container(width: 0.5, color: Colors.black));
-        end.add(SizedBox(
-          width: endMenuWidth,
-          child: endMenu,
-        ));
+        end.add(
+          SizedBox(
+            width: endMenuWidth,
+            child: SingleChildScrollView(child: endMenu),
+          ),
+        );
         remainingWidth = remainingWidth - (endMenuWidth + 0.5);
       }
       final List<Widget> children = [];
       children.addAll(start);
-      children.add(SizedBox(
-        width: remainingWidth,
-        child: content,
-      ));
+      children.add(SizedBox(width: remainingWidth, child: content));
       children.addAll(end);
-      return Row(children: children);
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      );
     } else {
       // narrow screen: show content, menu inside drawer
       return Scaffold(
@@ -76,16 +75,17 @@ class SplitView extends StatelessWidget {
             ? null
             : SizedBox(
                 width: menuWidth,
-                child: Drawer(
-                  child: menu,
-                ),
+                child: Drawer(child: menu),
               ),
         endDrawer: endMenu == null
             ? null
             : SizedBox(
                 width: endMenuWidth,
                 child: Drawer(
-                  child: endMenu,
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: SingleChildScrollView(child: endMenu),
+                  ),
                 ),
               ),
       );

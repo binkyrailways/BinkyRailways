@@ -26,7 +26,7 @@ class RailwaySettings extends StatefulWidget {
   final ModelModel model;
   final Railway railway;
   const RailwaySettings({Key? key, required this.model, required this.railway})
-      : super(key: key);
+    : super(key: key);
 
   @override
   State<RailwaySettings> createState() => _RailwaySettingsState();
@@ -44,18 +44,21 @@ class _RailwaySettingsState extends State<RailwaySettings> {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         SettingsTextField(
-            controller: _descriptionController,
-            label: "Description",
-            firstChild: true,
-            onLostFocus: (value) async {
-              if (value != widget.railway.description) {
-                var rw = await widget.model.getRailway();
-                var update = rw.deepCopy()..description = value;
-                widget.model.updateRailway(update);
-              }
-            }),
+          controller: _descriptionController,
+          label: "Description",
+          firstChild: true,
+          onLostFocus: (value) async {
+            if (value != widget.railway.description) {
+              var rw = await widget.model.getRailway();
+              var update = rw.deepCopy()..description = value;
+              widget.model.updateRailway(update);
+            }
+          },
+        ),
       ],
     );
   }

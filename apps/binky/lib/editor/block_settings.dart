@@ -255,18 +255,15 @@ class _BlockSettingsState extends State<_BlockSettings> {
       const RouteEventsRow(blockSide: BlockSide.FRONT),
       const RouteEventsRow(blockSide: BlockSide.BACK),
       const SettingsHeader(title: "Used by"),
-      Expanded(
-        child: ListView.builder(
-          controller: _usedByScrollController,
-          itemCount: usedBy.length,
-          itemBuilder: (context, index) {
-            return usedBy[index];
-          },
-        ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: usedBy,
       ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: children,
     );
   }

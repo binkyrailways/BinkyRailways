@@ -22,6 +22,7 @@ import 'package:provider/provider.dart';
 import '../components.dart';
 import '../models.dart';
 import '../api.dart';
+
 import 'package:binky/editor/editor_context.dart';
 
 class BlockGroupSettings extends StatelessWidget {
@@ -29,23 +30,31 @@ class BlockGroupSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<EditorContext>(builder: (context, editorCtx, child) {
-      final selector = editorCtx.selector;
-      return Consumer<ModelModel>(builder: (context, model, child) {
-        final blockGroupId = selector.idOf(EntityType.blockgroup) ?? "";
-        return FutureBuilder<BlockGroup>(
-            future: model.getBlockGroup(blockGroupId),
-            initialData: model.getCachedBlockGroup(blockGroupId),
-            builder: (context, snapshot) {
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              var blockGroup = snapshot.data!;
-              return _BlockGroupSettings(
-                  editorCtx: editorCtx, model: model, blockGroup: blockGroup);
-            });
-      });
-    });
+    return Consumer<EditorContext>(
+      builder: (context, editorCtx, child) {
+        final selector = editorCtx.selector;
+        return Consumer<ModelModel>(
+          builder: (context, model, child) {
+            final blockGroupId = selector.idOf(EntityType.blockgroup) ?? "";
+            return FutureBuilder<BlockGroup>(
+              future: model.getBlockGroup(blockGroupId),
+              initialData: model.getCachedBlockGroup(blockGroupId),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                var blockGroup = snapshot.data!;
+                return _BlockGroupSettings(
+                  editorCtx: editorCtx,
+                  model: model,
+                  blockGroup: blockGroup,
+                );
+              },
+            );
+          },
+        );
+      },
+    );
   }
 }
 
@@ -53,12 +62,12 @@ class _BlockGroupSettings extends StatefulWidget {
   final EditorContext editorCtx;
   final ModelModel model;
   final BlockGroup blockGroup;
-  const _BlockGroupSettings(
-      {Key? key,
-      required this.editorCtx,
-      required this.model,
-      required this.blockGroup})
-      : super(key: key);
+  const _BlockGroupSettings({
+    Key? key,
+    required this.editorCtx,
+    required this.model,
+    required this.blockGroup,
+  }) : super(key: key);
 
   @override
   State<_BlockGroupSettings> createState() => _BlockGroupSettingsState();
@@ -70,17 +79,21 @@ class _BlockGroupSettingsState extends State<_BlockGroupSettings> {
       TextEditingController();
   final TextEditingController _minimumLocsOnTrackController =
       TextEditingController();
-  final NumericValidator _minimumLocsInGroupValidator =
-      NumericValidator(minimum: 0, maximum: 128);
-  final NumericValidator _minimumLocsOnTrackValidator =
-      NumericValidator(minimum: 0, maximum: 128);
+  final NumericValidator _minimumLocsInGroupValidator = NumericValidator(
+    minimum: 0,
+    maximum: 128,
+  );
+  final NumericValidator _minimumLocsOnTrackValidator = NumericValidator(
+    minimum: 0,
+    maximum: 128,
+  );
 
   void _initControllers() {
     _descriptionController.text = widget.blockGroup.description;
-    _minimumLocsInGroupController.text =
-        widget.blockGroup.minimumLocsInGroup.toString();
-    _minimumLocsOnTrackController.text =
-        widget.blockGroup.minimumLocsOnTrack.toString();
+    _minimumLocsInGroupController.text = widget.blockGroup.minimumLocsInGroup
+        .toString();
+    _minimumLocsOnTrackController.text = widget.blockGroup.minimumLocsOnTrack
+        .toString();
   }
 
   @override
@@ -99,41 +112,45 @@ class _BlockGroupSettingsState extends State<_BlockGroupSettings> {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         const SettingsHeader(title: "General"),
         SettingsTextField(
-            controller: _descriptionController,
-            label: "Description",
-            firstChild: true,
-            onLostFocus: (value) async {
-              if (value != widget.blockGroup.description) {
-                await _update((update) {
-                  update.description = value;
-                });
-              }
-            }),
+          controller: _descriptionController,
+          label: "Description",
+          firstChild: true,
+          onLostFocus: (value) async {
+            if (value != widget.blockGroup.description) {
+              await _update((update) {
+                update.description = value;
+              });
+            }
+          },
+        ),
         SettingsTextField(
-            controller: _minimumLocsInGroupController,
-            validator: _minimumLocsInGroupValidator.validate,
-            label: "Min #locs that must be present in this group.",
-            onLostFocus: (value) async {
-              if (value != widget.blockGroup.minimumLocsInGroup.toString()) {
-                await _update((update) {
-                  update.minimumLocsInGroup = int.parse(value);
-                });
-              }
-            }),
+          controller: _minimumLocsInGroupController,
+          validator: _minimumLocsInGroupValidator.validate,
+          label: "Min #locs that must be present in this group.",
+          onLostFocus: (value) async {
+            if (value != widget.blockGroup.minimumLocsInGroup.toString()) {
+              await _update((update) {
+                update.minimumLocsInGroup = int.parse(value);
+              });
+            }
+          },
+        ),
         SettingsTextField(
-            controller: _minimumLocsOnTrackController,
-            validator: _minimumLocsOnTrackValidator.validate,
-            label: "Min #locs on the track to enforce group effect",
-            onLostFocus: (value) async {
-              if (value != widget.blockGroup.minimumLocsOnTrack.toString()) {
-                await _update((update) {
-                  update.minimumLocsOnTrack = int.parse(value);
-                });
-              }
-            }),
+          controller: _minimumLocsOnTrackController,
+          validator: _minimumLocsOnTrackValidator.validate,
+          label: "Min #locs on the track to enforce group effect",
+          onLostFocus: (value) async {
+            if (value != widget.blockGroup.minimumLocsOnTrack.toString()) {
+              await _update((update) {
+                update.minimumLocsOnTrack = int.parse(value);
+              });
+            }
+          },
+        ),
       ],
     );
   }

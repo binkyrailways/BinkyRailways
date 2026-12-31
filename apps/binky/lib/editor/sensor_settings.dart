@@ -31,18 +31,20 @@ class SensorSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<EditorContext>(builder: (context, editorCtx, child) {
-      final selector = editorCtx.selector;
-      return Consumer<ModelModel>(builder: (context, model, child) {
-        final moduleId = selector.idOf(EntityType.module) ?? "";
-        return FutureBuilder<List<Block>>(
-            future: _getBlocks(model, moduleId),
-            builder: (context, snapshot) {
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              var blocks = snapshot.data!;
-              return FutureBuilder<List<Route>>(
+    return Consumer<EditorContext>(
+      builder: (context, editorCtx, child) {
+        final selector = editorCtx.selector;
+        return Consumer<ModelModel>(
+          builder: (context, model, child) {
+            final moduleId = selector.idOf(EntityType.module) ?? "";
+            return FutureBuilder<List<Block>>(
+              future: _getBlocks(model, moduleId),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                var blocks = snapshot.data!;
+                return FutureBuilder<List<Route>>(
                   future: _getRoutes(model, moduleId),
                   builder: (context, snapshot) {
                     if (!snapshot.hasData) {
@@ -51,25 +53,32 @@ class SensorSettings extends StatelessWidget {
                     var routes = snapshot.data!;
                     final sensorId = selector.idOf(EntityType.sensor) ?? "";
                     return FutureBuilder<Sensor>(
-                        future: model.getSensor(sensorId),
-                        initialData: model.getCachedSensor(sensorId),
-                        builder: (context, snapshot) {
-                          if (!snapshot.hasData) {
-                            return const Center(
-                                child: CircularProgressIndicator());
-                          }
-                          var sensor = snapshot.data!;
-                          return _SensorSettings(
-                              editorCtx: editorCtx,
-                              model: model,
-                              blocks: blocks,
-                              routes: routes,
-                              sensor: sensor);
-                        });
-                  });
-            });
-      });
-    });
+                      future: model.getSensor(sensorId),
+                      initialData: model.getCachedSensor(sensorId),
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        var sensor = snapshot.data!;
+                        return _SensorSettings(
+                          editorCtx: editorCtx,
+                          model: model,
+                          blocks: blocks,
+                          routes: routes,
+                          sensor: sensor,
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+            );
+          },
+        );
+      },
+    );
   }
 
   Future<List<Block>> _getBlocks(ModelModel model, String moduleId) async {
@@ -95,14 +104,14 @@ class _SensorSettings extends StatefulWidget {
   final List<Block> blocks;
   final List<Route> routes;
   final Sensor sensor;
-  const _SensorSettings(
-      {Key? key,
-      required this.editorCtx,
-      required this.model,
-      required this.blocks,
-      required this.routes,
-      required this.sensor})
-      : super(key: key);
+  const _SensorSettings({
+    Key? key,
+    required this.editorCtx,
+    required this.model,
+    required this.blocks,
+    required this.routes,
+    required this.sensor,
+  }) : super(key: key);
 
   @override
   State<_SensorSettings> createState() => _SensorSettingsState();
@@ -133,30 +142,33 @@ class _SensorSettingsState extends State<_SensorSettings> {
     final usedBy = _buildUsedBy();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         const SettingsHeader(title: "General"),
         SettingsTextField(
-            controller: _descriptionController,
-            label: "Description",
-            firstChild: true,
-            onLostFocus: (value) async {
-              if (value != widget.sensor.description) {
-                await _update((update) {
-                  update.description = value;
-                });
-              }
-            }),
+          controller: _descriptionController,
+          label: "Description",
+          firstChild: true,
+          onLostFocus: (value) async {
+            if (value != widget.sensor.description) {
+              await _update((update) {
+                update.description = value;
+              });
+            }
+          },
+        ),
         SettingsAddressField(
-            key: Key("${widget.sensor.id}/sensor/address"),
-            address: widget.sensor.address,
-            label: "Address",
-            onLostFocus: (value) async {
-              if (value != widget.sensor.address) {
-                await _update((update) {
-                  update.address = value;
-                });
-              }
-            }),
+          key: Key("${widget.sensor.id}/sensor/address"),
+          address: widget.sensor.address,
+          label: "Address",
+          onLostFocus: (value) async {
+            if (value != widget.sensor.address) {
+              await _update((update) {
+                update.address = value;
+              });
+            }
+          },
+        ),
         SettingsDropdownField<String>(
           label: "Block",
           value: widget.sensor.block.id,
@@ -184,15 +196,16 @@ class _SensorSettingsState extends State<_SensorSettings> {
         ),
         const SettingsHeader(title: "Position"),
         PositionSettings(
-            editorCtx: widget.editorCtx,
-            model: widget.model,
-            position: widget.sensor.position,
-            moduleId: widget.sensor.moduleId,
-            update: (editor) async {
-              await _update((update) {
-                editor(update.position);
-              });
-            }),
+          editorCtx: widget.editorCtx,
+          model: widget.model,
+          position: widget.sensor.position,
+          moduleId: widget.sensor.moduleId,
+          update: (editor) async {
+            await _update((update) {
+              editor(update.position);
+            });
+          },
+        ),
         SettingsDropdownField<Shape>(
           label: "Shape",
           value: widget.sensor.shape,
@@ -207,12 +220,11 @@ class _SensorSettingsState extends State<_SensorSettings> {
         ),
         const SettingsHeader(title: "Used by"),
         Expanded(
-          child: ListView.builder(
-              controller: _usedByScrollController,
-              itemCount: usedBy.length,
-              itemBuilder: (context, index) {
-                return usedBy[index];
-              }),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: usedBy,
+          ),
         ),
       ],
     );
@@ -228,53 +240,55 @@ class _SensorSettingsState extends State<_SensorSettings> {
 
   List<DropdownMenuItem<String>> _blockIds() {
     final list = widget.blocks
-        .map((e) => DropdownMenuItem<String>(
-              child: Text(e.description),
-              value: e.id,
-            ))
+        .map(
+          (e) =>
+              DropdownMenuItem<String>(child: Text(e.description), value: e.id),
+        )
         .toList();
-    list.add(
-      const DropdownMenuItem(child: Text("<None>"), value: ""),
-    );
+    list.add(const DropdownMenuItem(child: Text("<None>"), value: ""));
     return list;
   }
 
   static final List<DropdownMenuItem<Shape>> _shapeItems = Shape.values
-      .map((e) => DropdownMenuItem<Shape>(
-            child: Text(e.name),
-            value: e,
-          ))
+      .map((e) => DropdownMenuItem<Shape>(child: Text(e.name), value: e))
       .toList();
 
   static final List<DropdownMenuItem<BinarySensorType>> _sensorTypeItems =
       BinarySensorType.values
-          .map((e) => DropdownMenuItem<BinarySensorType>(
-                child: Text(e.name),
-                value: e,
-              ))
+          .map(
+            (e) => DropdownMenuItem<BinarySensorType>(
+              child: Text(e.name),
+              value: e,
+            ),
+          )
           .toList();
 
   List<ListTile> _buildUsedBy() {
-    final routes = widget.routes
-        .where((r) => r.events.any((evt) => evt.sensor.id == widget.sensor.id));
+    final routes = widget.routes.where(
+      (r) => r.events.any((evt) => evt.sensor.id == widget.sensor.id),
+    );
     final items = routes
-        .map((r) => ListTile(
-              leading: BinkyIcons.route,
-              title: Text(r.description),
-              onTap: () {
-                widget.editorCtx.select(EntitySelector.route(r));
-              },
-            ))
+        .map(
+          (r) => ListTile(
+            leading: BinkyIcons.route,
+            title: Text(r.description),
+            onTap: () {
+              widget.editorCtx.select(EntitySelector.route(r));
+            },
+          ),
+        )
         .toList();
     final blocks = widget.blocks.where((b) => b.id == widget.sensor.block.id);
     blocks.forEach((b) {
-      items.add(ListTile(
-        leading: BinkyIcons.block,
-        title: Text(b.description),
-        onTap: () {
-          widget.editorCtx.select(EntitySelector.block(b));
-        },
-      ));
+      items.add(
+        ListTile(
+          leading: BinkyIcons.block,
+          title: Text(b.description),
+          onTap: () {
+            widget.editorCtx.select(EntitySelector.block(b));
+          },
+        ),
+      );
     });
     return items;
   }

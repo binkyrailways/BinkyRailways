@@ -22,6 +22,7 @@ import 'package:provider/provider.dart';
 import '../components.dart';
 import '../models.dart';
 import '../api.dart' hide Switch;
+
 import 'package:binky/editor/editor_context.dart';
 
 class LocGroupSettings extends StatelessWidget {
@@ -31,15 +32,18 @@ class LocGroupSettings extends StatelessWidget {
   Widget build(BuildContext context) {
     final editorCtx = Provider.of<EditorContext>(context);
     final selector = editorCtx.selector;
-    return Consumer<ModelModel>(builder: (context, model, child) {
-      final lgId = selector.idOf(EntityType.locgroup) ?? "";
-      return FutureBuilder<LocGroup>(
+    return Consumer<ModelModel>(
+      builder: (context, model, child) {
+        final lgId = selector.idOf(EntityType.locgroup) ?? "";
+        return FutureBuilder<LocGroup>(
           future: model.getLocGroup(lgId),
           initialData: model.getCachedLocGroup(lgId),
           builder: (context, snapshot) {
             if (snapshot.hasError) {
               return ErrorMessage(
-                  title: "Failed to load LocGroup", error: snapshot.error);
+                title: "Failed to load LocGroup",
+                error: snapshot.error,
+              );
             } else if (!snapshot.hasData) {
               return const Center(child: CircularProgressIndicator());
             }
@@ -49,17 +53,24 @@ class LocGroupSettings extends StatelessWidget {
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
                   return ErrorMessage(
-                      title: "Failed to load all Locs", error: snapshot.error);
+                    title: "Failed to load all Locs",
+                    error: snapshot.error,
+                  );
                 } else if (!snapshot.hasData) {
                   return const Center(child: CircularProgressIndicator());
                 }
                 var allLocs = snapshot.data!;
                 return _LocGroupSettings(
-                    model: model, locGroup: cs, allLocs: allLocs);
+                  model: model,
+                  locGroup: cs,
+                  allLocs: allLocs,
+                );
               },
             );
-          });
-    });
+          },
+        );
+      },
+    );
   }
 
   Future<List<Loc>> _getAllLocs(ModelModel model) async {
@@ -76,12 +87,12 @@ class _LocGroupSettings extends StatefulWidget {
   final LocGroup locGroup;
   final List<Loc> allLocs;
 
-  const _LocGroupSettings(
-      {Key? key,
-      required this.model,
-      required this.locGroup,
-      required this.allLocs})
-      : super(key: key);
+  const _LocGroupSettings({
+    Key? key,
+    required this.model,
+    required this.locGroup,
+    required this.allLocs,
+  }) : super(key: key);
 
   @override
   State<_LocGroupSettings> createState() => _LocGroupSettingsState();
@@ -110,48 +121,51 @@ class _LocGroupSettingsState extends State<_LocGroupSettings> {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         const SettingsHeader(title: "General"),
         SettingsTextField(
-            controller: _descriptionController,
-            label: "Description",
-            firstChild: true,
-            onLostFocus: (value) async {
-              if (value != widget.locGroup.description) {
-                final cs = await widget.model.getLocGroup(widget.locGroup.id);
-                var update = cs.deepCopy()..description = value;
-                widget.model.updateLocGroup(update);
-              }
-            }),
+          controller: _descriptionController,
+          label: "Description",
+          firstChild: true,
+          onLostFocus: (value) async {
+            if (value != widget.locGroup.description) {
+              final cs = await widget.model.getLocGroup(widget.locGroup.id);
+              var update = cs.deepCopy()..description = value;
+              widget.model.updateLocGroup(update);
+            }
+          },
+        ),
         const SettingsHeader(title: "Locs"),
         Expanded(
-            child: ListView.builder(
-          itemCount: widget.allLocs.length,
-          itemBuilder: (context, index) {
-            final loc = widget.allLocs[index];
-            final isIncluded = widget.locGroup.locs.any((x) => x.id == loc.id);
-            return ListTile(
-              dense: true,
-              minLeadingWidth: 30,
-              leading: Switch(
-                value: isIncluded,
-                onChanged: (value) async {
-                  final update = widget.locGroup.deepCopy();
-                  if (value) {
-                    update.locs.add(LocRef(id: loc.id));
-                  } else {
-                    update.locs.removeWhere((x) => x.id == loc.id);
-                  }
-                  await widget.model.updateLocGroup(update);
-                },
-              ),
-              title: Text(loc.description),
-              subtitle: Text(
-                "${loc.owner} (${loc.address})",
-              ),
-            );
-          },
-        )),
+          child: ListView.builder(
+            itemCount: widget.allLocs.length,
+            itemBuilder: (context, index) {
+              final loc = widget.allLocs[index];
+              final isIncluded = widget.locGroup.locs.any(
+                (x) => x.id == loc.id,
+              );
+              return ListTile(
+                dense: true,
+                minLeadingWidth: 30,
+                leading: Switch(
+                  value: isIncluded,
+                  onChanged: (value) async {
+                    final update = widget.locGroup.deepCopy();
+                    if (value) {
+                      update.locs.add(LocRef(id: loc.id));
+                    } else {
+                      update.locs.removeWhere((x) => x.id == loc.id);
+                    }
+                    await widget.model.updateLocGroup(update);
+                  },
+                ),
+                title: Text(loc.description),
+                subtitle: Text("${loc.owner} (${loc.address})"),
+              );
+            },
+          ),
+        ),
       ],
     );
   }

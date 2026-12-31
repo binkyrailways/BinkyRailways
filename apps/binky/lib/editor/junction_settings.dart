@@ -31,19 +31,21 @@ class JunctionSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<EditorContext>(builder: (context, editorCtx, child) {
-      final selector = editorCtx.selector;
-      return Consumer<ModelModel>(builder: (context, model, child) {
-        final moduleId = selector.idOf(EntityType.module) ?? "";
-        return FutureBuilder<List<Route>>(
-            future: _getRoutes(model, moduleId),
-            builder: (context, snapshot) {
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final routes = snapshot.data!;
-              final junctionId = selector.idOf(EntityType.junction) ?? "";
-              return FutureBuilder<Junction>(
+    return Consumer<EditorContext>(
+      builder: (context, editorCtx, child) {
+        final selector = editorCtx.selector;
+        return Consumer<ModelModel>(
+          builder: (context, model, child) {
+            final moduleId = selector.idOf(EntityType.module) ?? "";
+            return FutureBuilder<List<Route>>(
+              future: _getRoutes(model, moduleId),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final routes = snapshot.data!;
+                final junctionId = selector.idOf(EntityType.junction) ?? "";
+                return FutureBuilder<Junction>(
                   future: model.getJunction(junctionId),
                   initialData: model.getCachedJunction(junctionId),
                   builder: (context, snapshot) {
@@ -52,14 +54,19 @@ class JunctionSettings extends StatelessWidget {
                     }
                     var junction = snapshot.data!;
                     return _JunctionSettings(
-                        editorCtx: editorCtx,
-                        model: model,
-                        junction: junction,
-                        routes: routes);
-                  });
-            });
-      });
-    });
+                      editorCtx: editorCtx,
+                      model: model,
+                      junction: junction,
+                      routes: routes,
+                    );
+                  },
+                );
+              },
+            );
+          },
+        );
+      },
+    );
   }
 
   Future<List<Route>> _getRoutes(ModelModel model, String moduleId) async {
@@ -77,13 +84,13 @@ class _JunctionSettings extends StatefulWidget {
   final Junction junction;
   final List<Route> routes;
 
-  const _JunctionSettings(
-      {Key? key,
-      required this.editorCtx,
-      required this.model,
-      required this.junction,
-      required this.routes})
-      : super(key: key);
+  const _JunctionSettings({
+    Key? key,
+    required this.editorCtx,
+    required this.model,
+    required this.junction,
+    required this.routes,
+  }) : super(key: key);
 
   @override
   State<_JunctionSettings> createState() => _JunctionSettingsState();
@@ -93,15 +100,17 @@ class _JunctionSettingsState extends State<_JunctionSettings> {
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _switchDurationController =
       TextEditingController();
-  final NumericValidator _switchDurationValidator =
-      NumericValidator(minimum: 0, maximum: 10000);
+  final NumericValidator _switchDurationValidator = NumericValidator(
+    minimum: 0,
+    maximum: 10000,
+  );
   final ScrollController _usedByScrollController = ScrollController();
 
   void _initConrollers() {
     _descriptionController.text = widget.junction.description;
     if (widget.junction.hasSwitch_6()) {
-      _switchDurationController.text =
-          widget.junction.switch_6.switchDuration.toString();
+      _switchDurationController.text = widget.junction.switch_6.switchDuration
+          .toString();
     }
   }
 
@@ -122,30 +131,34 @@ class _JunctionSettingsState extends State<_JunctionSettings> {
     final List<Widget> children = [
       const SettingsHeader(title: "General"),
       SettingsTextField(
-          controller: _descriptionController,
-          label: "Description",
-          firstChild: true,
-          onLostFocus: (value) async {
-            if (value != widget.junction.description) {
-              await _update((update) {
-                update.description = value;
-              });
-            }
-          }),
-    ];
-    if (widget.junction.hasSwitch_6()) {
-      children.add(SettingsCheckBoxField(
-        label: "Is left (otherwise right)",
-        value: widget.junction.switch_6.isLeft,
-        onChanged: (value) async {
-          if (value != widget.junction.switch_6.isLeft) {
+        controller: _descriptionController,
+        label: "Description",
+        firstChild: true,
+        onLostFocus: (value) async {
+          if (value != widget.junction.description) {
             await _update((update) {
-              update.switch_6.isLeft = value;
+              update.description = value;
             });
           }
         },
-      ));
-      children.add(SettingsAddressField(
+      ),
+    ];
+    if (widget.junction.hasSwitch_6()) {
+      children.add(
+        SettingsCheckBoxField(
+          label: "Is left (otherwise right)",
+          value: widget.junction.switch_6.isLeft,
+          onChanged: (value) async {
+            if (value != widget.junction.switch_6.isLeft) {
+              await _update((update) {
+                update.switch_6.isLeft = value;
+              });
+            }
+          },
+        ),
+      );
+      children.add(
+        SettingsAddressField(
           key: Key("${widget.junction.id}/junction/address"),
           label: "Address",
           address: widget.junction.switch_6.address,
@@ -155,31 +168,38 @@ class _JunctionSettingsState extends State<_JunctionSettings> {
                 update.switch_6.address = value;
               });
             }
-          }));
-      children.add(SettingsCheckBoxField(
-        label: "Invert direction",
-        value: widget.junction.switch_6.invert,
-        onChanged: (value) async {
-          if (value != widget.junction.switch_6.invert) {
-            await _update((update) {
-              update.switch_6.invert = value;
-            });
-          }
-        },
-      ));
-      children.add(SettingsCheckBoxField(
-        label: "Has feedback",
-        value: widget.junction.switch_6.hasFeedback,
-        onChanged: (value) async {
-          if (value != widget.junction.switch_6.hasFeedback) {
-            await _update((update) {
-              update.switch_6.hasFeedback = value;
-            });
-          }
-        },
-      ));
+          },
+        ),
+      );
+      children.add(
+        SettingsCheckBoxField(
+          label: "Invert direction",
+          value: widget.junction.switch_6.invert,
+          onChanged: (value) async {
+            if (value != widget.junction.switch_6.invert) {
+              await _update((update) {
+                update.switch_6.invert = value;
+              });
+            }
+          },
+        ),
+      );
+      children.add(
+        SettingsCheckBoxField(
+          label: "Has feedback",
+          value: widget.junction.switch_6.hasFeedback,
+          onChanged: (value) async {
+            if (value != widget.junction.switch_6.hasFeedback) {
+              await _update((update) {
+                update.switch_6.hasFeedback = value;
+              });
+            }
+          },
+        ),
+      );
       if (widget.junction.switch_6.hasFeedback) {
-        children.add(SettingsAddressField(
+        children.add(
+          SettingsAddressField(
             key: Key("${widget.junction.id}/junction/feedbackAddress"),
             address: widget.junction.switch_6.feedbackAddress,
             label: "Feedback address",
@@ -189,19 +209,24 @@ class _JunctionSettingsState extends State<_JunctionSettings> {
                   update.switch_6.feedbackAddress = value;
                 });
               }
-            }));
-        children.add(SettingsCheckBoxField(
-          label: "Invert feedback direction",
-          value: widget.junction.switch_6.invertFeedback,
-          onChanged: (value) async {
-            if (value != widget.junction.switch_6.invertFeedback) {
-              await _update((update) {
-                update.switch_6.invertFeedback = value;
-              });
-            }
-          },
-        ));
-        children.add(SettingsTextField(
+            },
+          ),
+        );
+        children.add(
+          SettingsCheckBoxField(
+            label: "Invert feedback direction",
+            value: widget.junction.switch_6.invertFeedback,
+            onChanged: (value) async {
+              if (value != widget.junction.switch_6.invertFeedback) {
+                await _update((update) {
+                  update.switch_6.invertFeedback = value;
+                });
+              }
+            },
+          ),
+        );
+        children.add(
+          SettingsTextField(
             controller: _switchDurationController,
             label: "Switch duration (ms)",
             validator: _switchDurationValidator.validate,
@@ -211,47 +236,54 @@ class _JunctionSettingsState extends State<_JunctionSettings> {
                   update.switch_6.switchDuration = int.parse(value);
                 });
               }
-            }));
-        children.add(SettingsDropdownField<SwitchDirection>(
-          label: "Initial direction",
-          value: widget.junction.switch_6.initialDirection,
-          onChanged: (value) {
-            if ((value != null) &&
-                (value != widget.junction.switch_6.initialDirection)) {
-              _update((x) {
-                x.switch_6.initialDirection = value;
-              });
-            }
-          },
-          items: _switchDirectionItems,
-        ));
+            },
+          ),
+        );
+        children.add(
+          SettingsDropdownField<SwitchDirection>(
+            label: "Initial direction",
+            value: widget.junction.switch_6.initialDirection,
+            onChanged: (value) {
+              if ((value != null) &&
+                  (value != widget.junction.switch_6.initialDirection)) {
+                _update((x) {
+                  x.switch_6.initialDirection = value;
+                });
+              }
+            },
+            items: _switchDirectionItems,
+          ),
+        );
       }
     }
     children.add(const SettingsHeader(title: "Position"));
     children.add(
       PositionSettings(
-          editorCtx: widget.editorCtx,
-          model: widget.model,
-          position: widget.junction.position,
-          moduleId: widget.junction.moduleId,
-          update: (editor) async {
-            await _update((update) {
-              editor(update.position);
-            });
-          }),
+        editorCtx: widget.editorCtx,
+        model: widget.model,
+        position: widget.junction.position,
+        moduleId: widget.junction.moduleId,
+        update: (editor) async {
+          await _update((update) {
+            editor(update.position);
+          });
+        },
+      ),
     );
     final usedBy = _buildUsedBy();
     children.add(const SettingsHeader(title: "Used by"));
-    children.add(Expanded(
-      child: ListView.builder(
-          controller: _usedByScrollController,
-          itemCount: usedBy.length,
-          itemBuilder: (context, index) {
-            return usedBy[index];
-          }),
-    ));
+    children.add(
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: usedBy,
+        ),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: children,
     );
   }
@@ -266,24 +298,29 @@ class _JunctionSettingsState extends State<_JunctionSettings> {
 
   static final List<DropdownMenuItem<SwitchDirection>> _switchDirectionItems =
       SwitchDirection.values
-          .map((e) => DropdownMenuItem<SwitchDirection>(
-                child: Text(e.name),
-                value: e,
-              ))
+          .map(
+            (e) => DropdownMenuItem<SwitchDirection>(
+              child: Text(e.name),
+              value: e,
+            ),
+          )
           .toList();
 
   List<ListTile> _buildUsedBy() {
     final junctionId = widget.junction.id;
     final routes = widget.routes.where(
-        (r) => r.crossingJunctions.any((x) => x.junction.id == junctionId));
+      (r) => r.crossingJunctions.any((x) => x.junction.id == junctionId),
+    );
     final items = routes
-        .map((r) => ListTile(
-              leading: BinkyIcons.route,
-              title: Text(r.description),
-              onTap: () {
-                widget.editorCtx.select(EntitySelector.route(r));
-              },
-            ))
+        .map(
+          (r) => ListTile(
+            leading: BinkyIcons.route,
+            title: Text(r.description),
+            onTap: () {
+              widget.editorCtx.select(EntitySelector.route(r));
+            },
+          ),
+        )
         .toList();
     return items;
   }

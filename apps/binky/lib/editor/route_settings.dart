@@ -506,12 +506,10 @@ class _RouteSettingsState extends State<_RouteSettings> {
       ),
     );
 
-    return ScrollableForm(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: children,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: children,
     );
   }
 

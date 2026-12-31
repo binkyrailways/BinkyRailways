@@ -30,23 +30,31 @@ class RailPointSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<EditorContext>(builder: (context, editorCtx, child) {
-      final selector = editorCtx.selector;
-      return Consumer<ModelModel>(builder: (context, model, child) {
-        final railPointId = selector.idOf(EntityType.railpoint) ?? "";
-        return FutureBuilder<RailPoint>(
-            future: model.getRailPoint(railPointId),
-            initialData: model.getCachedRailPoint(railPointId),
-            builder: (context, snapshot) {
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              var railPoint = snapshot.data!;
-              return _RailPointSettings(
-                  editorCtx: editorCtx, model: model, railPoint: railPoint);
-            });
-      });
-    });
+    return Consumer<EditorContext>(
+      builder: (context, editorCtx, child) {
+        final selector = editorCtx.selector;
+        return Consumer<ModelModel>(
+          builder: (context, model, child) {
+            final railPointId = selector.idOf(EntityType.railpoint) ?? "";
+            return FutureBuilder<RailPoint>(
+              future: model.getRailPoint(railPointId),
+              initialData: model.getCachedRailPoint(railPointId),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                var railPoint = snapshot.data!;
+                return _RailPointSettings(
+                  editorCtx: editorCtx,
+                  model: model,
+                  railPoint: railPoint,
+                );
+              },
+            );
+          },
+        );
+      },
+    );
   }
 }
 
@@ -54,12 +62,12 @@ class _RailPointSettings extends StatefulWidget {
   final EditorContext editorCtx;
   final ModelModel model;
   final RailPoint railPoint;
-  const _RailPointSettings(
-      {Key? key,
-      required this.editorCtx,
-      required this.model,
-      required this.railPoint})
-      : super(key: key);
+  const _RailPointSettings({
+    Key? key,
+    required this.editorCtx,
+    required this.model,
+    required this.railPoint,
+  }) : super(key: key);
 
   @override
   State<_RailPointSettings> createState() => _RailPointSettingsState();
@@ -88,29 +96,32 @@ class _RailPointSettingsState extends State<_RailPointSettings> {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         const SettingsHeader(title: "Rail Point"),
         SettingsTextField(
-            controller: _descriptionController,
-            label: "Description",
-            onLostFocus: (value) async {
-              if (value != widget.railPoint.description) {
-                await _update((update) {
-                  update.description = value;
-                });
-              }
-            }),
+          controller: _descriptionController,
+          label: "Description",
+          onLostFocus: (value) async {
+            if (value != widget.railPoint.description) {
+              await _update((update) {
+                update.description = value;
+              });
+            }
+          },
+        ),
         const SettingsHeader(title: "Position"),
         PositionSettings(
-            editorCtx: widget.editorCtx,
-            model: widget.model,
-            position: widget.railPoint.position,
-            moduleId: widget.railPoint.moduleId,
-            update: (editor) async {
-              await _update((update) {
-                editor(update.position);
-              });
-            }),
+          editorCtx: widget.editorCtx,
+          model: widget.model,
+          position: widget.railPoint.position,
+          moduleId: widget.railPoint.moduleId,
+          update: (editor) async {
+            await _update((update) {
+              editor(update.position);
+            });
+          },
+        ),
         const Spacer(),
         Padding(
           padding: const EdgeInsets.all(8.0),
@@ -122,7 +133,9 @@ class _RailPointSettingsState extends State<_RailPointSettings> {
                 tooltip: "Remove rail point",
                 onPressed: () async {
                   await widget.model.deleteRailPoint(widget.railPoint);
-                  widget.editorCtx.select(EntitySelector.module(null, widget.railPoint.moduleId));
+                  widget.editorCtx.select(
+                    EntitySelector.module(null, widget.railPoint.moduleId),
+                  );
                 },
               ),
             ],

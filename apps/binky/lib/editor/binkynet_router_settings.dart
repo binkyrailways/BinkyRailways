@@ -22,6 +22,7 @@ import 'package:provider/provider.dart';
 import '../components.dart';
 import '../models.dart';
 import '../api.dart';
+
 import 'package:binky/editor/editor_context.dart';
 
 class BinkyNetRouterSettings extends StatelessWidget {
@@ -29,29 +30,36 @@ class BinkyNetRouterSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<EditorContext>(builder: (context, editorCtx, child) {
-      final selector = editorCtx.selector;
-      return Consumer<ModelModel>(builder: (context, model, child) {
-        final lwId = selector.idOf(EntityType.binkynetlocalworker) ?? "";
-        final routerId = selector.idOf(EntityType.binkynetrouter) ?? "";
-        return FutureBuilder<BinkyNetLocalWorker>(
-            future: model.getBinkyNetLocalWorker(lwId),
-            initialData: model.getCachedBinkyNetLocalWorker(lwId),
-            builder: (context, snapshot) {
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              var binkynetlocalworker = snapshot.data!;
-              final binkynetrouter = binkynetlocalworker.routers
-                  .singleWhere((x) => x.id == routerId);
-              return _BinkyNetRouterSettings(
+    return Consumer<EditorContext>(
+      builder: (context, editorCtx, child) {
+        final selector = editorCtx.selector;
+        return Consumer<ModelModel>(
+          builder: (context, model, child) {
+            final lwId = selector.idOf(EntityType.binkynetlocalworker) ?? "";
+            final routerId = selector.idOf(EntityType.binkynetrouter) ?? "";
+            return FutureBuilder<BinkyNetLocalWorker>(
+              future: model.getBinkyNetLocalWorker(lwId),
+              initialData: model.getCachedBinkyNetLocalWorker(lwId),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                var binkynetlocalworker = snapshot.data!;
+                final binkynetrouter = binkynetlocalworker.routers.singleWhere(
+                  (x) => x.id == routerId,
+                );
+                return _BinkyNetRouterSettings(
                   editorCtx: editorCtx,
                   model: model,
                   binkynetlocalworker: binkynetlocalworker,
-                  binkynetrouter: binkynetrouter);
-            });
-      });
-    });
+                  binkynetrouter: binkynetrouter,
+                );
+              },
+            );
+          },
+        );
+      },
+    );
   }
 }
 
@@ -60,13 +68,13 @@ class _BinkyNetRouterSettings extends StatefulWidget {
   final ModelModel model;
   final BinkyNetLocalWorker binkynetlocalworker;
   final BinkyNetRouter binkynetrouter;
-  const _BinkyNetRouterSettings(
-      {Key? key,
-      required this.editorCtx,
-      required this.model,
-      required this.binkynetlocalworker,
-      required this.binkynetrouter})
-      : super(key: key);
+  const _BinkyNetRouterSettings({
+    Key? key,
+    required this.editorCtx,
+    required this.model,
+    required this.binkynetlocalworker,
+    required this.binkynetrouter,
+  }) : super(key: key);
 
   @override
   State<_BinkyNetRouterSettings> createState() =>
@@ -96,14 +104,16 @@ class _BinkyNetRouterSettingsState extends State<_BinkyNetRouterSettings> {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Text(widget.binkynetrouter.id),
         SettingsTextField(
-            controller: _descriptionController,
-            label: "Name",
-            onLostFocus: (value) async {
-              await _update((update) => {update.description = value});
-            }),
+          controller: _descriptionController,
+          label: "Name",
+          onLostFocus: (value) async {
+            await _update((update) => {update.description = value});
+          },
+        ),
         SettingsHeader(title: "Validation"),
         SettingsFindingsField(value: widget.binkynetrouter.validationFindings),
       ],
@@ -111,8 +121,9 @@ class _BinkyNetRouterSettingsState extends State<_BinkyNetRouterSettings> {
   }
 
   Future<void> _update(Function(BinkyNetRouter) editor) async {
-    final lw = await widget.model
-        .getBinkyNetLocalWorker(widget.binkynetlocalworker.id);
+    final lw = await widget.model.getBinkyNetLocalWorker(
+      widget.binkynetlocalworker.id,
+    );
     var update = lw.deepCopy();
     editor(update.routers.singleWhere((x) => x.id == widget.binkynetrouter.id));
     widget.model.updateBinkyNetLocalWorker(update);

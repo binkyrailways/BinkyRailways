@@ -8,10 +8,7 @@ class RouteBehaviorsCopier {
     RouteEventParent parent,
     List<RouteEvent> events,
   ) {
-    return {
-      "routeId": parent.routeId,
-      "blockId": parent.blockId,
-      "blockSide": parent.blockSide,
+    final Map<String, Object> m = {
       "events": events.map((e) {
         return {
           "sensorId": e.sensor.id,
@@ -25,6 +22,14 @@ class RouteBehaviorsCopier {
         };
       }).toList(),
     };
+    if (parent.routeId.isNotEmpty) {
+      m["routeId"] = parent.routeId;
+    }
+    if (parent.blockId.isNotEmpty) {
+      m["blockId"] = parent.blockId;
+      m["blockSide"] = parent.blockSide.name;
+    }
+    return m;
   }
 
   static bool canPaste(String? text, RouteEventParent parent) {
@@ -32,12 +37,9 @@ class RouteBehaviorsCopier {
     try {
       final decoded = jsonDecode(text);
       if (decoded is! Map) return false;
-      if (parent.hasRouteId()) {
-        if (decoded["routeId"] == parent.routeId) return false;
-      }
-      if (parent.hasBlockId()) {
-        if (decoded["blockId"] == parent.blockId) return false;
-        if (decoded["blockSide"] == parent.blockSide) return false;
+      if (decoded["routeId"] == parent.routeId) return false;
+      if (decoded["blockId"] == parent.blockId) {
+        if (decoded["blockSide"] == parent.blockSide.name) return false;
       }
       final events = decoded["events"];
       if (events is! List) return false;
@@ -100,13 +102,12 @@ class RouteBehaviorsCopier {
     final Map<String, dynamic> decoded = jsonDecode(json);
     final List<dynamic> eventsData = decoded["events"];
 
-    final events = await _resolveParentEvents(model, parent);
-
     for (var eventData in eventsData) {
       final sensorId = eventData["sensorId"];
       final behaviorsData = eventData["behaviors"];
 
       // Find or add event
+      var events = await _resolveParentEvents(model, parent);
       var eventIndex = events.indexWhere((e) => e.sensor.id == sensorId);
       if (eventIndex < 0) {
         final updated = await model.addRouteEvent(parent, sensorId);
@@ -114,7 +115,8 @@ class RouteBehaviorsCopier {
           updated,
           parent,
         );
-        eventIndex = updatedEvents.indexWhere((e) => e.sensor.id == sensorId);
+        events = updatedEvents;
+        eventIndex = events.indexWhere((e) => e.sensor.id == sensorId);
       }
 
       // Remove existing behaviors
@@ -130,8 +132,9 @@ class RouteBehaviorsCopier {
           updated,
           parent,
         );
-        final behaviorIndex = updatedEvents[eventIndex].behaviors.length - 1;
-        final clonedEvents = List<RouteEvent>.from(updatedEvents);
+        events = updatedEvents;
+        final behaviorIndex = events[eventIndex].behaviors.length - 1;
+        final clonedEvents = List<RouteEvent>.from(events);
         final behavior = clonedEvents[eventIndex].behaviors[behaviorIndex];
         behavior.appliesTo = bData["appliesTo"];
         behavior.stateBehavior =

@@ -30,23 +30,31 @@ class OutputSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<EditorContext>(builder: (context, editorCtx, child) {
-      final selector = editorCtx.selector;
-      return Consumer<ModelModel>(builder: (context, model, child) {
-        final outputId = selector.idOf(EntityType.output) ?? "";
-        return FutureBuilder<Output>(
-            future: model.getOutput(outputId),
-            initialData: model.getCachedOutput(outputId),
-            builder: (context, snapshot) {
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              var output = snapshot.data!;
-              return _OutputSettings(
-                  editorCtx: editorCtx, model: model, output: output);
-            });
-      });
-    });
+    return Consumer<EditorContext>(
+      builder: (context, editorCtx, child) {
+        final selector = editorCtx.selector;
+        return Consumer<ModelModel>(
+          builder: (context, model, child) {
+            final outputId = selector.idOf(EntityType.output) ?? "";
+            return FutureBuilder<Output>(
+              future: model.getOutput(outputId),
+              initialData: model.getCachedOutput(outputId),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                var output = snapshot.data!;
+                return _OutputSettings(
+                  editorCtx: editorCtx,
+                  model: model,
+                  output: output,
+                );
+              },
+            );
+          },
+        );
+      },
+    );
   }
 }
 
@@ -54,12 +62,12 @@ class _OutputSettings extends StatefulWidget {
   final EditorContext editorCtx;
   final ModelModel model;
   final Output output;
-  const _OutputSettings(
-      {Key? key,
-      required this.editorCtx,
-      required this.model,
-      required this.output})
-      : super(key: key);
+  const _OutputSettings({
+    Key? key,
+    required this.editorCtx,
+    required this.model,
+    required this.output,
+  }) : super(key: key);
 
   @override
   State<_OutputSettings> createState() => _OutputSettingsState();
@@ -95,19 +103,21 @@ class _OutputSettingsState extends State<_OutputSettings> {
     final List<Widget> children = [
       const SettingsHeader(title: "General"),
       SettingsTextField(
-          controller: _descriptionController,
-          label: "Description",
-          firstChild: true,
-          onLostFocus: (value) async {
-            if (value != widget.output.description) {
-              await _update((update) {
-                update.description = value;
-              });
-            }
-          }),
+        controller: _descriptionController,
+        label: "Description",
+        firstChild: true,
+        onLostFocus: (value) async {
+          if (value != widget.output.description) {
+            await _update((update) {
+              update.description = value;
+            });
+          }
+        },
+      ),
     ];
     if (widget.output.hasBinaryOutput()) {
-      children.add(SettingsAddressField(
+      children.add(
+        SettingsAddressField(
           key: Key("${widget.output.id}/output/address"),
           label: "Address",
           address: widget.output.binaryOutput.address,
@@ -117,60 +127,68 @@ class _OutputSettingsState extends State<_OutputSettings> {
                 update.binaryOutput.address = value;
               });
             }
-          }));
-      children.add(SettingsDropdownField<BinaryOutputType>(
-        label: "Output type",
-        value: widget.output.binaryOutput.outputType,
-        onChanged: (value) {
-          if ((value != null) &&
-              (value != widget.output.binaryOutput.outputType)) {
-            _update((x) {
-              x.binaryOutput.outputType = value;
-            });
-          }
-        },
-        items: _outputTypeItems,
-      ));
+          },
+        ),
+      );
       children.add(
-        SettingsTextField(
-            controller: _activeTextController,
-            label: "Active text",
-            onLostFocus: (value) async {
-              if (value != widget.output.binaryOutput.activeText) {
-                await _update((update) {
-                  update.binaryOutput.activeText = value;
-                });
-              }
-            }),
+        SettingsDropdownField<BinaryOutputType>(
+          label: "Output type",
+          value: widget.output.binaryOutput.outputType,
+          onChanged: (value) {
+            if ((value != null) &&
+                (value != widget.output.binaryOutput.outputType)) {
+              _update((x) {
+                x.binaryOutput.outputType = value;
+              });
+            }
+          },
+          items: _outputTypeItems,
+        ),
       );
       children.add(
         SettingsTextField(
-            controller: _inactiveTextController,
-            label: "Inactive text",
-            onLostFocus: (value) async {
-              if (value != widget.output.binaryOutput.inactiveText) {
-                await _update((update) {
-                  update.binaryOutput.inactiveText = value;
-                });
-              }
-            }),
+          controller: _activeTextController,
+          label: "Active text",
+          onLostFocus: (value) async {
+            if (value != widget.output.binaryOutput.activeText) {
+              await _update((update) {
+                update.binaryOutput.activeText = value;
+              });
+            }
+          },
+        ),
+      );
+      children.add(
+        SettingsTextField(
+          controller: _inactiveTextController,
+          label: "Inactive text",
+          onLostFocus: (value) async {
+            if (value != widget.output.binaryOutput.inactiveText) {
+              await _update((update) {
+                update.binaryOutput.inactiveText = value;
+              });
+            }
+          },
+        ),
       );
     }
     children.add(const SettingsHeader(title: "Position"));
     children.add(
       PositionSettings(
-          editorCtx: widget.editorCtx,
-          model: widget.model,
-          position: widget.output.position,
-          moduleId: widget.output.moduleId,
-          update: (editor) async {
-            await _update((update) {
-              editor(update.position);
-            });
-          }),
+        editorCtx: widget.editorCtx,
+        model: widget.model,
+        position: widget.output.position,
+        moduleId: widget.output.moduleId,
+        update: (editor) async {
+          await _update((update) {
+            editor(update.position);
+          });
+        },
+      ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: children,
     );
   }
@@ -185,9 +203,11 @@ class _OutputSettingsState extends State<_OutputSettings> {
 
   static final List<DropdownMenuItem<BinaryOutputType>> _outputTypeItems =
       BinaryOutputType.values
-          .map((e) => DropdownMenuItem<BinaryOutputType>(
-                child: Text(e.name),
-                value: e,
-              ))
+          .map(
+            (e) => DropdownMenuItem<BinaryOutputType>(
+              child: Text(e.name),
+              value: e,
+            ),
+          )
           .toList();
 }
