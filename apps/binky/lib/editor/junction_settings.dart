@@ -273,12 +273,10 @@ class _JunctionSettingsState extends State<_JunctionSettings> {
     final usedBy = _buildUsedBy();
     children.add(const SettingsHeader(title: "Used by"));
     children.add(
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: usedBy,
-        ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: usedBy,
       ),
     );
     return Column(

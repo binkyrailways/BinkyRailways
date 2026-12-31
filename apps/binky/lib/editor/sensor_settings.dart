@@ -219,12 +219,10 @@ class _SensorSettingsState extends State<_SensorSettings> {
           items: _shapeItems,
         ),
         const SettingsHeader(title: "Used by"),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: usedBy,
-          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: usedBy,
         ),
       ],
     );

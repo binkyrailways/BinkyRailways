@@ -101,9 +101,9 @@ class _ModuleSettingsState extends State<_ModuleSettings> {
           },
         ),
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             const SettingsHeader(title: "Image"),
-            Expanded(child: Container()),
             IconButton(
               onPressed: () async {
                 final result = await FilePicker.platform.pickFiles(
