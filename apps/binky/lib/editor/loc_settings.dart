@@ -236,18 +236,15 @@ class _LocSettingsState extends State<_LocSettings> {
               Expanded(child: Container()),
               IconButton(
                 onPressed: () async {
-                  final result = await FilePicker.platform.pickFiles(
+                  final result = await FilePicker.pickFile(
                     type: FileType.image,
-                    withData: true,
                   );
                   if (result != null) {
-                    final data = result.files.single.bytes;
-                    if (data != null) {
-                      await widget.model.updateLocImage(
-                        widget.loc,
-                        data.toList(),
-                      );
-                    }
+                    final data = await result.readAsBytes();
+                    await widget.model.updateLocImage(
+                      widget.loc,
+                      data.toList(),
+                    );
                   }
                 },
                 icon: const Icon(Icons.file_upload),

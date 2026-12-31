@@ -19,6 +19,7 @@
 import 'dart:async';
 
 import '../api.dart';
+
 import 'package:flutter/material.dart';
 
 class StateModel extends ChangeNotifier {
@@ -125,23 +126,26 @@ class StateModel extends ChangeNotifier {
   }
 
   Future<DiscoverHardwareResponse> discoverHardware(
-      String hardwareModuleID) async {
+    String hardwareModuleID,
+  ) async {
     var stateClient = APIClient().stateClient();
-    return await stateClient.discoverHardware(DiscoverHardwareRequest(
-      hardwareModuleId: hardwareModuleID,
-    ));
+    return await stateClient.discoverHardware(
+      DiscoverHardwareRequest(hardwareModuleId: hardwareModuleID),
+    );
   }
 
   Future<Empty> resetHardwareModule(String hardwareModuleID) async {
     var stateClient = APIClient().stateClient();
-    return await stateClient.resetHardwareModule(IDRequest(
-      id: hardwareModuleID,
-    ));
+    return await stateClient.resetHardwareModule(
+      IDRequest(id: hardwareModuleID),
+    );
   }
 
   // Enable run mode
-  Future<RailwayState> enableRunMode(
-      {bool virtual = false, bool autoRun = false}) async {
+  Future<RailwayState> enableRunMode({
+    bool virtual = false,
+    bool autoRun = false,
+  }) async {
     final current = await getRailwayState();
     if (current.isRunModeEnabled &&
         (current.isVirtualAutorunEnabled == autoRun)) {
@@ -155,7 +159,8 @@ class StateModel extends ChangeNotifier {
     // Enable run mode
     var stateClient = APIClient().stateClient();
     final result = await stateClient.enableRunMode(
-        EnableRunModeRequest(virtual: virtual, autoRun: autoRun));
+      EnableRunModeRequest(virtual: virtual, autoRun: autoRun),
+    );
     _railwayState = result;
     await _ensureFetchingChanges();
     // Notify listeners
@@ -235,8 +240,9 @@ class StateModel extends ChangeNotifier {
   // Set power on/off
   Future<RailwayState> setPower(bool enabled) async {
     var stateClient = APIClient().stateClient();
-    final result =
-        await stateClient.setPower(SetPowerRequest(enabled: enabled));
+    final result = await stateClient.setPower(
+      SetPowerRequest(enabled: enabled),
+    );
     _railwayState = result;
     notifyListeners();
     return result;
@@ -245,8 +251,9 @@ class StateModel extends ChangeNotifier {
   // Set automatic control on/off
   Future<RailwayState> setAutomaticControl(bool enabled) async {
     var stateClient = APIClient().stateClient();
-    final result = await stateClient
-        .setAutomaticControl(SetAutomaticControlRequest(enabled: enabled));
+    final result = await stateClient.setAutomaticControl(
+      SetAutomaticControlRequest(enabled: enabled),
+    );
     _railwayState = result;
     notifyListeners();
     return result;
@@ -259,14 +266,18 @@ class StateModel extends ChangeNotifier {
   }
 
   Future<LocState> setLocSpeedAndDirection(
-      String id, int speed, LocDirection direction) async {
+    String id,
+    int speed,
+    LocDirection direction,
+  ) async {
     var stateClient = APIClient().stateClient();
-    final result = await stateClient
-        .setLocSpeedAndDirection(SetLocSpeedAndDirectionRequest(
-      id: id,
-      speed: speed,
-      direction: direction,
-    ));
+    final result = await stateClient.setLocSpeedAndDirection(
+      SetLocSpeedAndDirectionRequest(
+        id: id,
+        speed: speed,
+        direction: direction,
+      ),
+    );
     if (_locs.set(id, "", "", result)) {
       notifyListeners();
     }
@@ -274,12 +285,13 @@ class StateModel extends ChangeNotifier {
   }
 
   Future<LocState> setLocFunctions(
-      String id, List<LocFunction> functions) async {
+    String id,
+    List<LocFunction> functions,
+  ) async {
     var stateClient = APIClient().stateClient();
-    final result = await stateClient.setLocFunctions(SetLocFunctionsRequest(
-      id: id,
-      functions: functions,
-    ));
+    final result = await stateClient.setLocFunctions(
+      SetLocFunctionsRequest(id: id, functions: functions),
+    );
     if (_locs.set(id, "", "", result)) {
       notifyListeners();
     }
@@ -287,13 +299,13 @@ class StateModel extends ChangeNotifier {
   }
 
   Future<LocState> setLocControlledAutomatically(
-      String id, bool enabled) async {
+    String id,
+    bool enabled,
+  ) async {
     var stateClient = APIClient().stateClient();
-    final result = await stateClient
-        .setLocControlledAutomatically(SetLocControlledAutomaticallyRequest(
-      id: id,
-      enabled: enabled,
-    ));
+    final result = await stateClient.setLocControlledAutomatically(
+      SetLocControlledAutomaticallyRequest(id: id, enabled: enabled),
+    );
     if (_locs.set(id, "", "", result)) {
       notifyListeners();
     }
@@ -301,13 +313,13 @@ class StateModel extends ChangeNotifier {
   }
 
   Future<JunctionState> setSwitchDirection(
-      String id, SwitchDirection direction) async {
+    String id,
+    SwitchDirection direction,
+  ) async {
     var stateClient = APIClient().stateClient();
-    final result =
-        await stateClient.setSwitchDirection(SetSwitchDirectionRequest(
-      id: id,
-      direction: direction,
-    ));
+    final result = await stateClient.setSwitchDirection(
+      SetSwitchDirectionRequest(id: id, direction: direction),
+    );
     if (_junctions.set(id, "", "", result)) {
       notifyListeners();
     }
@@ -316,11 +328,9 @@ class StateModel extends ChangeNotifier {
 
   Future<OutputState> setBinaryOutputActive(String id, bool active) async {
     var stateClient = APIClient().stateClient();
-    final result =
-        await stateClient.setBinaryOutputActive(SetBinaryOutputActiveRequest(
-      id: id,
-      active: active,
-    ));
+    final result = await stateClient.setBinaryOutputActive(
+      SetBinaryOutputActiveRequest(id: id, active: active),
+    );
     if (_outputs.set(id, "", "", result)) {
       notifyListeners();
     }
@@ -329,23 +339,27 @@ class StateModel extends ChangeNotifier {
 
   Future<RailwayState> clickVirtualSensor(String id) async {
     var stateClient = APIClient().stateClient();
-    final result =
-        await stateClient.clickVirtualSensor(ClickVirtualSensorRequest(
-      id: id,
-    ));
+    final result = await stateClient.clickVirtualSensor(
+      ClickVirtualSensorRequest(id: id),
+    );
     _railwayState = result;
     notifyListeners();
     return result;
   }
 
   Future<RailwayState> assignLocToBlock(
-      String locId, String blockId, BlockSide blockSide) async {
+    String locId,
+    String blockId,
+    BlockSide blockSide,
+  ) async {
     var stateClient = APIClient().stateClient();
-    final result = await stateClient.assignLocToBlock(AssignLocToBlockRequest(
-      locId: locId,
-      blockId: blockId,
-      blockSide: blockSide,
-    ));
+    final result = await stateClient.assignLocToBlock(
+      AssignLocToBlockRequest(
+        locId: locId,
+        blockId: blockId,
+        blockSide: blockSide,
+      ),
+    );
     _railwayState = result;
     notifyListeners();
     return result;
@@ -353,9 +367,9 @@ class StateModel extends ChangeNotifier {
 
   Future<RailwayState> putLocOnTrack(String locId) async {
     var stateClient = APIClient().stateClient();
-    final result = await stateClient.putLocOnTrack(PutLocOnTrackRequest(
-      locId: locId,
-    ));
+    final result = await stateClient.putLocOnTrack(
+      PutLocOnTrackRequest(locId: locId),
+    );
     _railwayState = result;
     notifyListeners();
     return result;
@@ -363,9 +377,9 @@ class StateModel extends ChangeNotifier {
 
   Future<RailwayState> takeLocOfTrack(String locId) async {
     var stateClient = APIClient().stateClient();
-    final result = await stateClient.takeLocOfTrack(TakeLocOfTrackRequest(
-      locId: locId,
-    ));
+    final result = await stateClient.takeLocOfTrack(
+      TakeLocOfTrackRequest(locId: locId),
+    );
     _railwayState = result;
     notifyListeners();
     return result;
@@ -373,10 +387,9 @@ class StateModel extends ChangeNotifier {
 
   Future<BlockState> setBlockClosed(String id, bool closed) async {
     var stateClient = APIClient().stateClient();
-    final result = await stateClient.setBlockClosed(SetBlockClosedRequest(
-      id: id,
-      closed: closed,
-    ));
+    final result = await stateClient.setBlockClosed(
+      SetBlockClosedRequest(id: id, closed: closed),
+    );
     if (_blocks.set(id, "", "", result)) {
       notifyListeners();
     }
@@ -463,9 +476,7 @@ class StateModel extends ChangeNotifier {
         Timer? idleTimer;
         try {
           // Collect all known hashes
-          final Map<String, String> hashes = {
-            railwayHashKey: railwayHashValue,
-          };
+          final Map<String, String> hashes = {railwayHashKey: railwayHashValue};
           _commandStations.copyHashesTo(hashes);
           _locs.copyHashesTo(hashes);
           _blocks.copyHashesTo(hashes);
@@ -477,7 +488,7 @@ class StateModel extends ChangeNotifier {
           _signals.copyHashesTo(hashes);
 
           // Make request, re-reading the client so a reload uses the new channel.
-          final req = GetStateChangesRequest(hashes: hashes);
+          final req = GetStateChangesRequest(hashes: hashes.entries);
           final stateClient = APIClient().stateClient();
           iterator = StreamIterator(stateClient.getStateChanges(req));
           _stateChangesIterator = iterator;
@@ -503,40 +514,76 @@ class StateModel extends ChangeNotifier {
               changed = true;
             }
             if (change.hasCommandStation()) {
-              changed |= _commandStations.set(change.commandStation.model.id,
-                  change.id, change.hash, change.commandStation);
+              changed |= _commandStations.set(
+                change.commandStation.model.id,
+                change.id,
+                change.hash,
+                change.commandStation,
+              );
             }
             if (change.hasLoc()) {
               changed |= _locs.set(
-                  change.loc.model.id, change.id, change.hash, change.loc);
+                change.loc.model.id,
+                change.id,
+                change.hash,
+                change.loc,
+              );
             }
             if (change.hasBlock()) {
               changed |= _blocks.set(
-                  change.block.model.id, change.id, change.hash, change.block);
+                change.block.model.id,
+                change.id,
+                change.hash,
+                change.block,
+              );
             }
             if (change.hasBlockGroup()) {
-              changed |= _blockGroups.set(change.blockGroup.model.id, change.id,
-                  change.hash, change.blockGroup);
+              changed |= _blockGroups.set(
+                change.blockGroup.model.id,
+                change.id,
+                change.hash,
+                change.blockGroup,
+              );
             }
             if (change.hasJunction()) {
-              changed |= _junctions.set(change.junction.model.id, change.id,
-                  change.hash, change.junction);
+              changed |= _junctions.set(
+                change.junction.model.id,
+                change.id,
+                change.hash,
+                change.junction,
+              );
             }
             if (change.hasOutput()) {
               changed |= _outputs.set(
-                  change.output.model.id, change.id, change.hash, change.output);
+                change.output.model.id,
+                change.id,
+                change.hash,
+                change.output,
+              );
             }
             if (change.hasRoute()) {
               changed |= _routes.set(
-                  change.route.model.id, change.id, change.hash, change.route);
+                change.route.model.id,
+                change.id,
+                change.hash,
+                change.route,
+              );
             }
             if (change.hasSensor()) {
               changed |= _sensors.set(
-                  change.sensor.model.id, change.id, change.hash, change.sensor);
+                change.sensor.model.id,
+                change.id,
+                change.hash,
+                change.sensor,
+              );
             }
             if (change.hasSignal()) {
               changed |= _signals.set(
-                  change.signal.model.id, change.id, change.hash, change.signal);
+                change.signal.model.id,
+                change.id,
+                change.hash,
+                change.signal,
+              );
             }
             if (changed) {
               streamHadChanges = true;

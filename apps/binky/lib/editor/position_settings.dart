@@ -50,7 +50,11 @@ class _PositionSettingsState extends State<PositionSettings> {
   final TextEditingController _hController = TextEditingController();
   final TextEditingController _rotationController = TextEditingController();
   final TextEditingController _layerController = TextEditingController();
-  final NumericValidator _xywhValidator = NumericValidator(
+  final NumericValidator _xyValidator = NumericValidator(
+    minimum: -5000,
+    maximum: 100000,
+  );
+  final NumericValidator _whValidator = NumericValidator(
     minimum: 0,
     maximum: 100000,
   );
@@ -92,7 +96,7 @@ class _PositionSettingsState extends State<PositionSettings> {
               child: SettingsTextField(
                 controller: _xController,
                 label: "X",
-                validator: _xywhValidator.validate,
+                validator: _xyValidator.validate,
                 onLostFocus: (value) async {
                   if (value != widget.position.x.toString()) {
                     await widget.update((update) {
@@ -107,7 +111,7 @@ class _PositionSettingsState extends State<PositionSettings> {
               child: SettingsTextField(
                 controller: _yController,
                 label: "Y",
-                validator: _xywhValidator.validate,
+                validator: _xyValidator.validate,
                 onLostFocus: (value) async {
                   if (value != widget.position.y.toString()) {
                     await widget.update((update) {
@@ -126,7 +130,7 @@ class _PositionSettingsState extends State<PositionSettings> {
               child: SettingsTextField(
                 controller: _wController,
                 label: "Width",
-                validator: _xywhValidator.validate,
+                validator: _whValidator.validate,
                 onLostFocus: (value) async {
                   if (value != widget.position.width.toString()) {
                     await widget.update((update) {
@@ -141,7 +145,7 @@ class _PositionSettingsState extends State<PositionSettings> {
               child: SettingsTextField(
                 controller: _hController,
                 label: "Height",
-                validator: _xywhValidator.validate,
+                validator: _whValidator.validate,
                 onLostFocus: (value) async {
                   if (value != widget.position.height.toString()) {
                     await widget.update((update) {

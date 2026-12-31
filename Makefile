@@ -1,9 +1,11 @@
 SHELL = bash
 PROJECT := binkyrailways
 ROOTDIR := $(shell pwd)
+
 BUILDIMAGE := $(PROJECT)-apis-build
 CACHEVOL := $(PROJECT)-apis-gocache
 MODVOL := $(PROJECT)-apis-pkg-mod
+PUBVOL := $(PROJECT)-apis-pubcache
 
 ORGPATH := github.com/binkyrailways
 REPONAME := BinkyRailways
@@ -28,6 +30,9 @@ DOCKERARGS := run -t --rm \
 	-v $(ROOTDIR)/apps/binky/lib:/go/src/$(REPOPATH)/apps/binky/lib \
 	-v $(CACHEVOL):/usr/gocache \
 	-v $(MODVOL):/go/pkg/mod \
+	-v $(PUBVOL):/dart/cache \
+	-e HOME=/tmp \
+	-e PUB_CACHE=/dart/cache \
 	-e GOCACHE=/usr/gocache \
 	-e CGO_ENABLED=0 \
 	-e GO111MODULE=off \
@@ -94,7 +99,6 @@ test:
 # Build docker builder image
 .PHONY: build-image
 build-image:
-	docker buildx uninstall
 	docker build \
 		-t $(BUILDIMAGE) \
 		-f pkg/api/Dockerfile.build pkg/api
@@ -113,9 +117,16 @@ $(MODVOL):
 		$(BUILDIMAGE) \
 		chown -R $(shell id -u):$(shell id -g) /go/pkg/mod
 
+.PHONY: $(PUBVOL)
+$(PUBVOL):
+	@docker volume create $(PUBVOL) || true
+	docker run --rm -v $(PUBVOL):/dart/cache \
+		$(BUILDIMAGE) \
+		chown -R $(shell id -u):$(shell id -g) /dart/cache
+
 # Generate go code for k8s types & proto files
 .PHONY: generate
-generate: $(CACHEVOL) $(MODVOL)
+generate: $(CACHEVOL) $(MODVOL) $(PUBVOL)
 #	$(DOCKERENV) ls -al /usr/lib/dart
 	$(DOCKERENV) go generate pkg/api/v1/doc.go
 

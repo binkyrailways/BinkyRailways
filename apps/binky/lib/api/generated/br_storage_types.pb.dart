@@ -1,99 +1,135 @@
-///
-//  Generated code. Do not modify.
-//  source: br_storage_types.proto
+// This is a generated file - do not edit.
 //
-// @dart = 2.12
-// ignore_for_file: annotate_overrides,camel_case_types,constant_identifier_names,directives_ordering,library_prefixes,non_constant_identifier_names,prefer_final_fields,return_of_invalid_type,unnecessary_const,unnecessary_import,unnecessary_this,unused_import,unused_shown_name
+// Generated from br_storage_types.proto.
+
+// @dart = 3.3
+
+// ignore_for_file: annotate_overrides, camel_case_types, comment_references
+// ignore_for_file: constant_identifier_names
+// ignore_for_file: curly_braces_in_flow_control_structures
+// ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
+// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
 
 import 'dart:core' as $core;
 
 import 'package:protobuf/protobuf.dart' as $pb;
 
-class RailwayEntryList extends $pb.GeneratedMessage {
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'RailwayEntryList', package: const $pb.PackageName(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'binkyrailways.v1'), createEmptyInstance: create)
-    ..pc<RailwayEntry>(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'items', $pb.PbFieldType.PM, subBuilder: RailwayEntry.create)
-    ..hasRequiredFields = false
-  ;
+export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 
-  RailwayEntryList._() : super();
+/// List of railway entries in storage.
+class RailwayEntryList extends $pb.GeneratedMessage {
   factory RailwayEntryList({
     $core.Iterable<RailwayEntry>? items,
   }) {
-    final _result = create();
-    if (items != null) {
-      _result.items.addAll(items);
-    }
-    return _result;
+    final result = RailwayEntryList._();
+    if (items != null) result.items.addAll(items);
+    return result;
   }
-  factory RailwayEntryList.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
-  factory RailwayEntryList.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
-  @$core.Deprecated(
-  'Using this can add significant overhead to your binary. '
-  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
-  'Will be removed in next major version')
-  RailwayEntryList clone() => RailwayEntryList()..mergeFromMessage(this);
-  @$core.Deprecated(
-  'Using this can add significant overhead to your binary. '
-  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
-  'Will be removed in next major version')
-  RailwayEntryList copyWith(void Function(RailwayEntryList) updates) => super.copyWith((message) => updates(message as RailwayEntryList)) as RailwayEntryList; // ignore: deprecated_member_use
+
+  RailwayEntryList._();
+
+  factory RailwayEntryList.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RailwayEntryList()..mergeFromBuffer(data, registry);
+  factory RailwayEntryList.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RailwayEntryList()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'RailwayEntryList',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'binkyrailways.v1'),
+      createEmptyInstance: RailwayEntryList.$_createMessage)
+    ..pPM<RailwayEntry>(1, _omitFieldNames ? '' : 'items',
+        subBuilder: RailwayEntry.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RailwayEntryList clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RailwayEntryList copyWith(void Function(RailwayEntryList) updates) =>
+      super.copyWith((message) => updates(message as RailwayEntryList))
+          as RailwayEntryList;
+
+  @$core.override
   $pb.BuilderInfo get info_ => _i;
+
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use RailwayEntryList() / RailwayEntryList.new instead')
   static RailwayEntryList create() => RailwayEntryList._();
-  RailwayEntryList createEmptyInstance() => create();
-  static $pb.PbList<RailwayEntryList> createRepeated() => $pb.PbList<RailwayEntryList>();
+  static $pb.GeneratedMessage $_createMessage() => RailwayEntryList._();
+  @$core.override
+  RailwayEntryList createEmptyInstance() => RailwayEntryList._();
   @$core.pragma('dart2js:noInline')
-  static RailwayEntryList getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<RailwayEntryList>(create);
+  static RailwayEntryList getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<RailwayEntryList>(
+          RailwayEntryList.$_createMessage);
   static RailwayEntryList? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $core.List<RailwayEntry> get items => $_getList(0);
+  $pb.PbList<RailwayEntry> get items => $_getList(0);
 }
 
+/// Single railway entry in storage.
 class RailwayEntry extends $pb.GeneratedMessage {
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'RailwayEntry', package: const $pb.PackageName(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'binkyrailways.v1'), createEmptyInstance: create)
-    ..aOS(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'name')
-    ..hasRequiredFields = false
-  ;
-
-  RailwayEntry._() : super();
   factory RailwayEntry({
     $core.String? name,
   }) {
-    final _result = create();
-    if (name != null) {
-      _result.name = name;
-    }
-    return _result;
+    final result = RailwayEntry._();
+    if (name != null) result.name = name;
+    return result;
   }
-  factory RailwayEntry.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
-  factory RailwayEntry.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
-  @$core.Deprecated(
-  'Using this can add significant overhead to your binary. '
-  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
-  'Will be removed in next major version')
-  RailwayEntry clone() => RailwayEntry()..mergeFromMessage(this);
-  @$core.Deprecated(
-  'Using this can add significant overhead to your binary. '
-  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
-  'Will be removed in next major version')
-  RailwayEntry copyWith(void Function(RailwayEntry) updates) => super.copyWith((message) => updates(message as RailwayEntry)) as RailwayEntry; // ignore: deprecated_member_use
+
+  RailwayEntry._();
+
+  factory RailwayEntry.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RailwayEntry()..mergeFromBuffer(data, registry);
+  factory RailwayEntry.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RailwayEntry()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'RailwayEntry',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'binkyrailways.v1'),
+      createEmptyInstance: RailwayEntry.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'name')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RailwayEntry clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RailwayEntry copyWith(void Function(RailwayEntry) updates) =>
+      super.copyWith((message) => updates(message as RailwayEntry))
+          as RailwayEntry;
+
+  @$core.override
   $pb.BuilderInfo get info_ => _i;
+
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use RailwayEntry() / RailwayEntry.new instead')
   static RailwayEntry create() => RailwayEntry._();
-  RailwayEntry createEmptyInstance() => create();
-  static $pb.PbList<RailwayEntry> createRepeated() => $pb.PbList<RailwayEntry>();
+  static $pb.GeneratedMessage $_createMessage() => RailwayEntry._();
+  @$core.override
+  RailwayEntry createEmptyInstance() => RailwayEntry._();
   @$core.pragma('dart2js:noInline')
-  static RailwayEntry getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<RailwayEntry>(create);
+  static RailwayEntry getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<RailwayEntry>(
+          RailwayEntry.$_createMessage);
   static RailwayEntry? _defaultInstance;
 
   @$pb.TagNumber(1)
   $core.String get name => $_getSZ(0);
   @$pb.TagNumber(1)
-  set name($core.String v) { $_setString(0, v); }
+  set name($core.String value) => $_setString(0, value);
   @$pb.TagNumber(1)
   $core.bool hasName() => $_has(0);
   @$pb.TagNumber(1)
-  void clearName() => clearField(1);
+  void clearName() => $_clearField(1);
 }
 
+const $core.bool _omitFieldNames =
+    $core.bool.fromEnvironment('protobuf.omit_field_names');
+const $core.bool _omitMessageNames =
+    $core.bool.fromEnvironment('protobuf.omit_message_names');

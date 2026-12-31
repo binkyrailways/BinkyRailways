@@ -1,86 +1,107 @@
-///
-//  Generated code. Do not modify.
-//  source: br_app_types.proto
+// This is a generated file - do not edit.
 //
-// @dart = 2.12
-// ignore_for_file: annotate_overrides,camel_case_types,constant_identifier_names,directives_ordering,library_prefixes,non_constant_identifier_names,prefer_final_fields,return_of_invalid_type,unnecessary_const,unnecessary_import,unnecessary_this,unused_import,unused_shown_name
+// Generated from br_app_types.proto.
+
+// @dart = 3.3
+
+// ignore_for_file: annotate_overrides, camel_case_types, comment_references
+// ignore_for_file: constant_identifier_names
+// ignore_for_file: curly_braces_in_flow_control_structures
+// ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
+// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
 
 import 'dart:core' as $core;
 
 import 'package:protobuf/protobuf.dart' as $pb;
 
-class AppInfo extends $pb.GeneratedMessage {
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'AppInfo', package: const $pb.PackageName(const $core.bool.fromEnvironment('protobuf.omit_message_names') ? '' : 'binkyrailways.v1'), createEmptyInstance: create)
-    ..aOS(1, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'version')
-    ..aOS(2, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'frontendBuild')
-    ..aOS(3, const $core.bool.fromEnvironment('protobuf.omit_field_names') ? '' : 'processUuid')
-    ..hasRequiredFields = false
-  ;
+export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 
-  AppInfo._() : super();
+/// AppInfo contains basic information of the application currently running.
+class AppInfo extends $pb.GeneratedMessage {
   factory AppInfo({
     $core.String? version,
     $core.String? frontendBuild,
     $core.String? processUuid,
   }) {
-    final _result = create();
-    if (version != null) {
-      _result.version = version;
-    }
-    if (frontendBuild != null) {
-      _result.frontendBuild = frontendBuild;
-    }
-    if (processUuid != null) {
-      _result.processUuid = processUuid;
-    }
-    return _result;
+    final result = AppInfo._();
+    if (version != null) result.version = version;
+    if (frontendBuild != null) result.frontendBuild = frontendBuild;
+    if (processUuid != null) result.processUuid = processUuid;
+    return result;
   }
-  factory AppInfo.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
-  factory AppInfo.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
-  @$core.Deprecated(
-  'Using this can add significant overhead to your binary. '
-  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
-  'Will be removed in next major version')
-  AppInfo clone() => AppInfo()..mergeFromMessage(this);
-  @$core.Deprecated(
-  'Using this can add significant overhead to your binary. '
-  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
-  'Will be removed in next major version')
-  AppInfo copyWith(void Function(AppInfo) updates) => super.copyWith((message) => updates(message as AppInfo)) as AppInfo; // ignore: deprecated_member_use
+
+  AppInfo._();
+
+  factory AppInfo.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AppInfo()..mergeFromBuffer(data, registry);
+  factory AppInfo.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AppInfo()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'AppInfo',
+      package:
+          const $pb.PackageName(_omitMessageNames ? '' : 'binkyrailways.v1'),
+      createEmptyInstance: AppInfo.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'version')
+    ..aOS(2, _omitFieldNames ? '' : 'frontendBuild')
+    ..aOS(3, _omitFieldNames ? '' : 'processUuid')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AppInfo clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AppInfo copyWith(void Function(AppInfo) updates) =>
+      super.copyWith((message) => updates(message as AppInfo)) as AppInfo;
+
+  @$core.override
   $pb.BuilderInfo get info_ => _i;
+
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use AppInfo() / AppInfo.new instead')
   static AppInfo create() => AppInfo._();
-  AppInfo createEmptyInstance() => create();
-  static $pb.PbList<AppInfo> createRepeated() => $pb.PbList<AppInfo>();
+  static $pb.GeneratedMessage $_createMessage() => AppInfo._();
+  @$core.override
+  AppInfo createEmptyInstance() => AppInfo._();
   @$core.pragma('dart2js:noInline')
-  static AppInfo getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<AppInfo>(create);
+  static AppInfo getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<AppInfo>(AppInfo.$_createMessage);
   static AppInfo? _defaultInstance;
 
+  /// Version identifier
   @$pb.TagNumber(1)
   $core.String get version => $_getSZ(0);
   @$pb.TagNumber(1)
-  set version($core.String v) { $_setString(0, v); }
+  set version($core.String value) => $_setString(0, value);
   @$pb.TagNumber(1)
   $core.bool hasVersion() => $_has(0);
   @$pb.TagNumber(1)
-  void clearVersion() => clearField(1);
+  void clearVersion() => $_clearField(1);
 
+  /// Build identifier of the frontend
   @$pb.TagNumber(2)
   $core.String get frontendBuild => $_getSZ(1);
   @$pb.TagNumber(2)
-  set frontendBuild($core.String v) { $_setString(1, v); }
+  set frontendBuild($core.String value) => $_setString(1, value);
   @$pb.TagNumber(2)
   $core.bool hasFrontendBuild() => $_has(1);
   @$pb.TagNumber(2)
-  void clearFrontendBuild() => clearField(2);
+  void clearFrontendBuild() => $_clearField(2);
 
+  /// Unique ID for the current process.
+  /// Used to detect process restarts.
   @$pb.TagNumber(3)
   $core.String get processUuid => $_getSZ(2);
   @$pb.TagNumber(3)
-  set processUuid($core.String v) { $_setString(2, v); }
+  set processUuid($core.String value) => $_setString(2, value);
   @$pb.TagNumber(3)
   $core.bool hasProcessUuid() => $_has(2);
   @$pb.TagNumber(3)
-  void clearProcessUuid() => clearField(3);
+  void clearProcessUuid() => $_clearField(3);
 }
 
+const $core.bool _omitFieldNames =
+    $core.bool.fromEnvironment('protobuf.omit_field_names');
+const $core.bool _omitMessageNames =
+    $core.bool.fromEnvironment('protobuf.omit_message_names');

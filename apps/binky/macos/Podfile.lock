@@ -1,21 +1,15 @@
 PODS:
   - FlutterMacOS (1.0.0)
-  - url_launcher_macos (0.0.1):
-    - FlutterMacOS
 
 DEPENDENCIES:
   - FlutterMacOS (from `Flutter/ephemeral`)
-  - url_launcher_macos (from `Flutter/ephemeral/.symlinks/plugins/url_launcher_macos/macos`)
 
 EXTERNAL SOURCES:
   FlutterMacOS:
     :path: Flutter/ephemeral
-  url_launcher_macos:
-    :path: Flutter/ephemeral/.symlinks/plugins/url_launcher_macos/macos
 
 SPEC CHECKSUMS:
   FlutterMacOS: c232990155153907050900a2e175c7773903ba4e
-  url_launcher_macos: c83b920a14ed6c0ec4d6069c3ec3e19222607405
 
 PODFILE CHECKSUM: 505596d150d38022472859d890f709281982e016
 

@@ -106,18 +106,13 @@ class _ModuleSettingsState extends State<_ModuleSettings> {
             const SettingsHeader(title: "Image"),
             IconButton(
               onPressed: () async {
-                final result = await FilePicker.platform.pickFiles(
-                  type: FileType.image,
-                  withData: true,
-                );
+                final result = await FilePicker.pickFile(type: FileType.image);
                 if (result != null) {
-                  final data = result.files.single.bytes;
-                  if (data != null) {
-                    await widget.model.updateModuleBackgroundImage(
-                      widget.module,
-                      data.toList(),
-                    );
-                  }
+                  final data = await result.readAsBytes();
+                  await widget.model.updateModuleBackgroundImage(
+                    widget.module,
+                    data.toList(),
+                  );
                 }
               },
               icon: const Icon(Icons.file_upload),
