@@ -432,7 +432,7 @@ binary_sensor:
             - delay: 0.2s
             - switch.turn_off: led_red
       filters:
-        - delayed_on_off: 25ms
+        - delayed_on: 1s
     - platform: gpio
       id: iotiny1_pin2
       name: iotiny1_pin2
@@ -449,7 +449,7 @@ binary_sensor:
             - delay: 0.2s
             - switch.turn_off: led_red
       filters:
-        - delayed_on_off: 25ms
+        - delayed_on: 1s
     - platform: gpio
       id: iotiny1_pin3
       name: iotiny1_pin3
@@ -466,7 +466,7 @@ binary_sensor:
             - delay: 0.2s
             - switch.turn_off: led_red
       filters:
-        - delayed_on_off: 25ms
+        - delayed_on: 1s
     - platform: gpio
       id: iotiny1_pin4
       name: iotiny1_pin4
@@ -483,7 +483,7 @@ binary_sensor:
             - delay: 0.2s
             - switch.turn_off: led_red
       filters:
-        - delayed_on_off: 25ms
+        - delayed_on: 1s
     - platform: gpio
       id: iotiny1_pin5
       name: iotiny1_pin5
@@ -500,7 +500,7 @@ binary_sensor:
             - delay: 0.2s
             - switch.turn_off: led_red
       filters:
-        - delayed_on_off: 25ms
+        - delayed_on: 1s
     - platform: gpio
       id: iotiny1_pin6
       name: iotiny1_pin6
@@ -517,7 +517,7 @@ binary_sensor:
             - delay: 0.2s
             - switch.turn_off: led_red
       filters:
-        - delayed_on_off: 25ms
+        - delayed_on: 1s
     - platform: gpio
       id: iotiny1_pin7
       name: iotiny1_pin7
@@ -534,7 +534,7 @@ binary_sensor:
             - delay: 0.2s
             - switch.turn_off: led_red
       filters:
-        - delayed_on_off: 25ms
+        - delayed_on: 1s
     - platform: gpio
       id: iotiny1_pin8
       name: iotiny1_pin8
@@ -551,7 +551,7 @@ binary_sensor:
             - delay: 0.2s
             - switch.turn_off: led_red
       filters:
-        - delayed_on_off: 25ms
+        - delayed_on: 1s
 button:
     - platform: restart
       id: reboot
