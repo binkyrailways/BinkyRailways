@@ -156,7 +156,7 @@ class _RouteEventSettingsState extends State<RouteEventSettings> {
               ReorderableListView.builder(
                 shrinkWrap: true,
                 itemCount: event.behaviors.length,
-                onReorder: (int oldIndex, int newIndex) async {
+                onReorderItem: (int oldIndex, int newIndex) async {
                   if (newIndex > oldIndex) {
                     newIndex -= 1;
                   }
@@ -178,26 +178,34 @@ class _RouteEventSettingsState extends State<RouteEventSettings> {
                   final errorMessage = _errorMessages[index];
                   return ListTile(
                     key: Key("behavior-$index"),
-                    tileColor: isMatched ? Colors.green.withOpacity(0.3) : null,
+                    tileColor: isMatched
+                        ? Colors.green.withValues(alpha: 0.3)
+                        : null,
                     title: Row(
                       children: [
                         Expanded(
-                          child: TextFormField(
-                            controller: _controllers[index],
-                            onChanged: (value) async {
-                              await widget.update((update) {
-                                update.behaviors[index].appliesTo = value;
-                              });
-                              _evaluateMatchingBehavior();
+                          child: Focus(
+                            onFocusChange: (hasFocus) async {
+                              if (!hasFocus) {
+                                await _commitAppliesTo(index);
+                              }
                             },
-                            decoration: InputDecoration(
-                              labelText: "Locs",
-                              errorText: errorMessage,
-                              border: errorMessage != null
-                                  ? const OutlineInputBorder(
-                                      borderSide: BorderSide(color: Colors.red),
-                                    )
-                                  : null,
+                            child: TextFormField(
+                              controller: _controllers[index],
+                              onFieldSubmitted: (_) async {
+                                await _commitAppliesTo(index);
+                              },
+                              decoration: InputDecoration(
+                                labelText: "Locs",
+                                errorText: errorMessage,
+                                border: errorMessage != null
+                                    ? const OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                          color: Colors.red,
+                                        ),
+                                      )
+                                    : null,
+                              ),
                             ),
                           ),
                         ),
@@ -247,8 +255,8 @@ class _RouteEventSettingsState extends State<RouteEventSettings> {
     return RouteStateBehavior.values
         .map(
           (x) => DropdownMenuItem<RouteStateBehavior>(
-            child: Text(x.humanize()),
             value: x,
+            child: Text(x.humanize()),
           ),
         )
         .toList();
@@ -258,10 +266,28 @@ class _RouteEventSettingsState extends State<RouteEventSettings> {
     return LocSpeedBehavior.values
         .map(
           (x) => DropdownMenuItem<LocSpeedBehavior>(
-            child: Text(x.humanize()),
             value: x,
+            child: Text(x.humanize()),
           ),
         )
         .toList();
+  }
+
+  Future<void> _commitAppliesTo(int index) async {
+    if (!mounted || index < 0 || index >= _controllers.length) return;
+
+    final value = _controllers[index].text;
+    try {
+      await widget.update((update) {
+        if (index < update.behaviors.length) {
+          update.behaviors[index].appliesTo = value;
+        }
+      });
+      if (mounted) {
+        _evaluateMatchingBehavior();
+      }
+    } catch (_) {
+      // Handle or log error as needed
+    }
   }
 }
